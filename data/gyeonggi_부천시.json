@@ -1,6 +1,6 @@
 {
-  "version": 1795824431,
-  "updatedAt": "2026-11-28 00:07:11",
+  "version": 1795906139,
+  "updatedAt": "2026-11-28 22:48:59",
   "sido": "경기도",
   "sigungu": "부천시",
   "count": 178,
@@ -3364,16 +3364,17 @@
       "phoneCandidates": [
         {
           "number": "032-207-6450",
-          "score": 77,
+          "score": 94,
           "source": "카카오",
-          "keyword": "부천중동역푸르지오2차A단지아파트 전화번호, 부천중동역푸르지오2차A단지 전화번호",
+          "keyword": "부천중동역푸르지오2차A단지아파트 전화번호, 부천중동역푸르지오2차A단지 전화번호, existing",
           "sourceCounts": {
-            "카카오": 2
+            "카카오": 3
           },
           "sourceDetails": {
-            "카카오 주소일치 전화번호 보강": 2
+            "카카오 주소일치 전화번호 보강": 2,
+            "카카오 장소검색": 1
           },
-          "sourceSummary": "카카오 2회"
+          "sourceSummary": "카카오 3회"
         }
       ],
       "households": "",
@@ -3381,9 +3382,9 @@
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "CANDIDATE",
+      "phoneStatus": "CONFIRMED",
       "reportCount": 0,
-      "confidenceScore": 77,
+      "confidenceScore": 94,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "경기도_부천시_부천중동역푸르지오2차a"
@@ -3547,17 +3548,133 @@
       "address": "경기 부천시 소사구 경인로9번길 82\n경기 부천시 소사구 송내동 338",
       "roadAddress": "경기 부천시 소사구 경인로9번길 82",
       "jibunAddress": "경기 부천시 소사구 송내동 338",
-      "phone": "",
-      "phones": [],
-      "phoneCandidates": [],
+      "phone": "032-612-5845",
+      "phones": [
+        "032-612-5845",
+        "032-612-5850",
+        "032-664-5101",
+        "032-661-5577",
+        "032-611-0108",
+        "032-322-0880",
+        "02-773-8510",
+        "02-2288-0879"
+      ],
+      "phoneCandidates": [
+        {
+          "number": "032-612-5845",
+          "score": 100,
+          "source": "네이버",
+          "keyword": "부천시 송내역푸르지오센트비엔 관리사무소, 부천시 소사구 송내역푸르지오센트비엔 관리사무소, 송내역푸르지오센트비엔아파트 관리사무소, 송내역푸르지오센트비엔아파트 전화번호, 송내역푸르지오센트비엔 전화번호",
+          "sourceCounts": {
+            "네이버": 7
+          },
+          "sourceDetails": {
+            "네이버 블로그검색": 3,
+            "네이버 웹검색": 4
+          },
+          "sourceSummary": "네이버 7회"
+        },
+        {
+          "number": "032-612-5850",
+          "score": 100,
+          "source": "네이버",
+          "keyword": "부천시 송내역푸르지오센트비엔 관리사무소, 부천시 소사구 송내역푸르지오센트비엔 관리사무소",
+          "sourceCounts": {
+            "네이버": 4
+          },
+          "sourceDetails": {
+            "네이버 블로그검색": 3,
+            "네이버 웹검색": 1
+          },
+          "sourceSummary": "네이버 4회"
+        },
+        {
+          "number": "032-664-5101",
+          "score": 100,
+          "source": "네이버",
+          "keyword": "송내동 송내역푸르지오센트비엔 관리사무소, 송내역푸르지오센트비엔아파트 관리사무소, 송내역푸르지오센트비엔아파트 관리실, 송내역푸르지오센트비엔 관리실",
+          "sourceCounts": {
+            "네이버": 4
+          },
+          "sourceDetails": {
+            "네이버 블로그검색": 4
+          },
+          "sourceSummary": "네이버 4회"
+        },
+        {
+          "number": "032-661-5577",
+          "score": 100,
+          "source": "네이버",
+          "keyword": "송내동 송내역푸르지오센트비엔 관리사무소, 부천시 송내역푸르지오센트비엔 관리사무소, 부천시 소사구 송내역푸르지오센트비엔 관리사무소",
+          "sourceCounts": {
+            "네이버": 3
+          },
+          "sourceDetails": {
+            "네이버 블로그검색": 3
+          },
+          "sourceSummary": "네이버 3회"
+        },
+        {
+          "number": "032-611-0108",
+          "score": 55,
+          "source": "네이버",
+          "keyword": "송내역푸르지오센트비엔아파트 전화번호, 송내역푸르지오센트비엔 전화번호",
+          "sourceCounts": {
+            "네이버": 2
+          },
+          "sourceDetails": {
+            "네이버 웹검색": 2
+          },
+          "sourceSummary": "네이버 2회"
+        },
+        {
+          "number": "032-322-0880",
+          "score": 51,
+          "source": "네이버",
+          "keyword": "송내역푸르지오센트비엔아파트 전화번호, 송내역푸르지오센트비엔 전화번호",
+          "sourceCounts": {
+            "네이버": 2
+          },
+          "sourceDetails": {
+            "네이버 카페검색": 2
+          },
+          "sourceSummary": "네이버 2회"
+        },
+        {
+          "number": "02-773-8510",
+          "score": 42,
+          "source": "네이버",
+          "keyword": "부천시 소사구 송내역푸르지오센트비엔 관리사무소",
+          "sourceCounts": {
+            "네이버": 1
+          },
+          "sourceDetails": {
+            "네이버 웹검색": 1
+          },
+          "sourceSummary": "네이버 1회"
+        },
+        {
+          "number": "02-2288-0879",
+          "score": 42,
+          "source": "네이버",
+          "keyword": "부천시 소사구 송내역푸르지오센트비엔 관리사무소",
+          "sourceCounts": {
+            "네이버": 1
+          },
+          "sourceDetails": {
+            "네이버 웹검색": 1
+          },
+          "sourceSummary": "네이버 1회"
+        }
+      ],
       "households": "",
       "source": "카카오 장소검색",
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "UNKNOWN",
+      "phoneStatus": "CONFIRMED",
       "reportCount": 0,
-      "confidenceScore": 0,
+      "confidenceScore": 100,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "경기도_부천시_송내역푸르지오센트비엔"

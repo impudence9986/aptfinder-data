@@ -1,6 +1,6 @@
 {
-  "version": 1795825340,
-  "updatedAt": "2026-11-28 00:22:20",
+  "version": 1795905379,
+  "updatedAt": "2026-11-28 22:36:19",
   "sido": "부산광역시",
   "sigungu": "연제구",
   "count": 55,
@@ -360,17 +360,47 @@
       "address": "부산 연제구 거제대로267번길 2\n부산 연제구 거제동 481-6",
       "roadAddress": "부산 연제구 거제대로267번길 2",
       "jibunAddress": "부산 연제구 거제동 481-6",
-      "phone": "",
-      "phones": [],
-      "phoneCandidates": [],
+      "phone": "051-865-5800",
+      "phones": [
+        "051-865-5800",
+        "02-600-0566"
+      ],
+      "phoneCandidates": [
+        {
+          "number": "051-865-5800",
+          "score": 100,
+          "source": "114On",
+          "keyword": "부산 연제구 거제동 481-6 전화번호, 부산 연제구 거제대로267번길 2 전화번호",
+          "sourceCounts": {
+            "114On": 2
+          },
+          "sourceDetails": {
+            "114On/네이버 스니펫": 2
+          },
+          "sourceSummary": "114On 2회"
+        },
+        {
+          "number": "02-600-0566",
+          "score": 65,
+          "source": "네이버",
+          "keyword": "부산 연제구 거제동 481-6 전화번호, 연제구 호반써밋초량 견본주택 관리실, 호반써밋초량 견본주택 전화번호",
+          "sourceCounts": {
+            "네이버": 3
+          },
+          "sourceDetails": {
+            "네이버 블로그검색": 3
+          },
+          "sourceSummary": "네이버 3회"
+        }
+      ],
       "households": "",
       "source": "카카오 장소검색",
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "UNKNOWN",
+      "phoneStatus": "CONFIRMED",
       "reportCount": 0,
-      "confidenceScore": 0,
+      "confidenceScore": 100,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "부산광역시_연제구_호반써밋초량견본주택"

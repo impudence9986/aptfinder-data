@@ -1,6 +1,6 @@
 {
-  "version": 1795742334,
-  "updatedAt": "2026-11-27 01:18:54",
+  "version": 1795905792,
+  "updatedAt": "2026-11-28 22:43:12",
   "sido": "광주광역시",
   "sigungu": "남구",
   "count": 48,
@@ -1311,23 +1311,38 @@
       "address": "전남광주통합특별시 남구 서문대로 780\n전남광주통합특별시 남구 주월동 1303",
       "roadAddress": "전남광주통합특별시 남구 서문대로 780",
       "jibunAddress": "전남광주통합특별시 남구 주월동 1303",
-      "phone": "062-671-8543",
+      "phone": "062-651-8383",
       "phones": [
+        "062-651-8383",
         "062-671-8543"
       ],
       "phoneCandidates": [
         {
-          "number": "062-671-8543",
-          "score": 77,
-          "source": "카카오",
-          "keyword": "제석산호반힐하임아파트 전화번호, 제석산호반힐하임 전화번호",
+          "number": "062-651-8383",
+          "score": 100,
+          "source": "네이버부동산",
+          "keyword": "naver_land_management",
           "sourceCounts": {
-            "카카오": 2
+            "네이버부동산": 1
           },
           "sourceDetails": {
-            "카카오 주소일치 전화번호 보강": 2
+            "네이버부동산 관리사무소": 1
           },
-          "sourceSummary": "카카오 2회"
+          "sourceSummary": "네이버부동산 1회"
+        },
+        {
+          "number": "062-671-8543",
+          "score": 98,
+          "source": "카카오",
+          "keyword": "제석산호반힐하임아파트 전화번호, 제석산호반힐하임 전화번호, existing",
+          "sourceCounts": {
+            "카카오": 3
+          },
+          "sourceDetails": {
+            "카카오 주소일치 전화번호 보강": 2,
+            "카카오 장소검색": 1
+          },
+          "sourceSummary": "카카오 3회"
         }
       ],
       "households": "",
@@ -1335,9 +1350,9 @@
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "CANDIDATE",
+      "phoneStatus": "CONFIRMED",
       "reportCount": 0,
-      "confidenceScore": 77,
+      "confidenceScore": 100,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "광주광역시_남구_제석산호반힐하임"

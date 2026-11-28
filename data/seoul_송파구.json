@@ -1,6 +1,6 @@
 {
-  "version": 1795663382,
-  "updatedAt": "2026-11-26 03:23:02",
+  "version": 1795907914,
+  "updatedAt": "2026-11-28 23:18:34",
   "sido": "서울특별시",
   "sigungu": "송파구",
   "count": 178,
@@ -24,21 +24,50 @@
       "jibunAddress": "서울 송파구 가락동 192",
       "phone": "02-402-1111",
       "phones": [
-        "02-402-1111"
+        "02-402-1111",
+        "02-403-7885",
+        "02-2204-2405"
       ],
       "phoneCandidates": [
         {
           "number": "02-402-1111",
-          "score": 77,
+          "score": 100,
           "source": "카카오",
-          "keyword": "가락극동아파트 전화번호, 가락극동 전화번호",
+          "keyword": "가락극동아파트 전화번호, 가락극동 전화번호, existing",
           "sourceCounts": {
-            "카카오": 2
+            "카카오": 3
           },
           "sourceDetails": {
-            "카카오 주소일치 전화번호 보강": 2
+            "카카오 주소일치 전화번호 보강": 2,
+            "카카오 장소검색": 1
           },
-          "sourceSummary": "카카오 2회"
+          "sourceSummary": "카카오 3회"
+        },
+        {
+          "number": "02-403-7885",
+          "score": 42,
+          "source": "네이버",
+          "keyword": "서울 송파구 가락동 192 관리사무소",
+          "sourceCounts": {
+            "네이버": 1
+          },
+          "sourceDetails": {
+            "네이버 카페검색": 1
+          },
+          "sourceSummary": "네이버 1회"
+        },
+        {
+          "number": "02-2204-2405",
+          "score": 42,
+          "source": "네이버",
+          "keyword": "서울 송파구 가락동 192 관리실",
+          "sourceCounts": {
+            "네이버": 1
+          },
+          "sourceDetails": {
+            "네이버 카페검색": 1
+          },
+          "sourceSummary": "네이버 1회"
         }
       ],
       "households": "",
@@ -46,9 +75,9 @@
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "CANDIDATE",
+      "phoneStatus": "CONFIRMED",
       "reportCount": 0,
-      "confidenceScore": 77,
+      "confidenceScore": 100,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "서울특별시_송파구_가락극동"
@@ -2689,17 +2718,215 @@
       "address": "서울 송파구 법원로4길 5\n서울 송파구 문정동 652",
       "roadAddress": "서울 송파구 법원로4길 5",
       "jibunAddress": "서울 송파구 문정동 652",
-      "phone": "",
-      "phones": [],
-      "phoneCandidates": [],
+      "phone": "02-449-8370",
+      "phones": [
+        "02-449-8370",
+        "02-403-7761",
+        "02-400-9828",
+        "02-6335-2501",
+        "03-7152-9395",
+        "02-6952-1031",
+        "02-449-6474",
+        "07-1395-4786",
+        "02-6403-0031",
+        "02-6013-6521",
+        "02-6925-5223",
+        "02-6713-3534",
+        "02-449-8870",
+        "07-1435-5403"
+      ],
+      "phoneCandidates": [
+        {
+          "number": "02-449-8370",
+          "score": 100,
+          "source": "114On",
+          "keyword": "서울 송파구 문정동 652 관리사무소, 서울 송파구 문정동 652 전화번호",
+          "sourceCounts": {
+            "114On": 2
+          },
+          "sourceDetails": {
+            "114On/네이버 스니펫": 2
+          },
+          "sourceSummary": "114On 2회"
+        },
+        {
+          "number": "02-403-7761",
+          "score": 100,
+          "source": "114On",
+          "keyword": "서울 송파구 문정동 652 관리사무소, 서울 송파구 문정동 652 전화번호",
+          "sourceCounts": {
+            "114On": 2
+          },
+          "sourceDetails": {
+            "114On/네이버 스니펫": 2
+          },
+          "sourceSummary": "114On 2회"
+        },
+        {
+          "number": "02-400-9828",
+          "score": 100,
+          "source": "네이버",
+          "keyword": "문정동 송파법조타운푸르지오시티 관리사무소, 송파구 송파법조타운푸르지오시티 관리사무소, 송파구 송파구 송파법조타운푸르지오시티 관리사무소, 송파법조타운푸르지오시티 전화번호",
+          "sourceCounts": {
+            "네이버": 5
+          },
+          "sourceDetails": {
+            "네이버 블로그검색": 5
+          },
+          "sourceSummary": "네이버 5회"
+        },
+        {
+          "number": "02-6335-2501",
+          "score": 73,
+          "source": "네이버",
+          "keyword": "서울 송파구 법원로4길 5 관리사무소, 서울 송파구 법원로4길 5 전화번호",
+          "sourceCounts": {
+            "네이버": 2
+          },
+          "sourceDetails": {
+            "네이버 웹검색": 2
+          },
+          "sourceSummary": "네이버 2회"
+        },
+        {
+          "number": "03-7152-9395",
+          "score": 71,
+          "source": "네이버",
+          "keyword": "서울 송파구 법원로4길 5 관리실, 서울 송파구 법원로4길 5 전화번호",
+          "sourceCounts": {
+            "네이버": 2
+          },
+          "sourceDetails": {
+            "네이버 웹검색": 2
+          },
+          "sourceSummary": "네이버 2회"
+        },
+        {
+          "number": "02-6952-1031",
+          "score": 42,
+          "source": "네이버",
+          "keyword": "서울 송파구 문정동 652 전화번호",
+          "sourceCounts": {
+            "네이버": 1
+          },
+          "sourceDetails": {
+            "네이버 블로그검색": 1
+          },
+          "sourceSummary": "네이버 1회"
+        },
+        {
+          "number": "02-449-6474",
+          "score": 42,
+          "source": "네이버",
+          "keyword": "서울 송파구 문정동 652 전화번호",
+          "sourceCounts": {
+            "네이버": 1
+          },
+          "sourceDetails": {
+            "네이버 블로그검색": 1
+          },
+          "sourceSummary": "네이버 1회"
+        },
+        {
+          "number": "07-1395-4786",
+          "score": 42,
+          "source": "네이버",
+          "keyword": "서울 송파구 문정동 652 전화번호",
+          "sourceCounts": {
+            "네이버": 1
+          },
+          "sourceDetails": {
+            "네이버 블로그검색": 1
+          },
+          "sourceSummary": "네이버 1회"
+        },
+        {
+          "number": "02-6403-0031",
+          "score": 42,
+          "source": "네이버",
+          "keyword": "서울 송파구 법원로4길 5 전화번호",
+          "sourceCounts": {
+            "네이버": 1
+          },
+          "sourceDetails": {
+            "네이버 웹검색": 1
+          },
+          "sourceSummary": "네이버 1회"
+        },
+        {
+          "number": "02-6013-6521",
+          "score": 42,
+          "source": "네이버",
+          "keyword": "서울 송파구 법원로4길 5 전화번호",
+          "sourceCounts": {
+            "네이버": 1
+          },
+          "sourceDetails": {
+            "네이버 웹검색": 1
+          },
+          "sourceSummary": "네이버 1회"
+        },
+        {
+          "number": "02-6925-5223",
+          "score": 42,
+          "source": "네이버",
+          "keyword": "서울 송파구 법원로4길 5 전화번호",
+          "sourceCounts": {
+            "네이버": 1
+          },
+          "sourceDetails": {
+            "네이버 웹검색": 1
+          },
+          "sourceSummary": "네이버 1회"
+        },
+        {
+          "number": "02-6713-3534",
+          "score": 42,
+          "source": "네이버",
+          "keyword": "서울 송파구 법원로4길 5 전화번호",
+          "sourceCounts": {
+            "네이버": 1
+          },
+          "sourceDetails": {
+            "네이버 카페검색": 1
+          },
+          "sourceSummary": "네이버 1회"
+        },
+        {
+          "number": "02-449-8870",
+          "score": 42,
+          "source": "네이버",
+          "keyword": "송파법조타운푸르지오시티 전화번호",
+          "sourceCounts": {
+            "네이버": 1
+          },
+          "sourceDetails": {
+            "네이버 블로그검색": 1
+          },
+          "sourceSummary": "네이버 1회"
+        },
+        {
+          "number": "07-1435-5403",
+          "score": 42,
+          "source": "네이버",
+          "keyword": "송파법조타운푸르지오시티 전화번호",
+          "sourceCounts": {
+            "네이버": 1
+          },
+          "sourceDetails": {
+            "네이버 블로그검색": 1
+          },
+          "sourceSummary": "네이버 1회"
+        }
+      ],
       "households": "",
       "source": "카카오 장소검색",
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "UNKNOWN",
+      "phoneStatus": "CONFIRMED",
       "reportCount": 0,
-      "confidenceScore": 0,
+      "confidenceScore": 100,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "서울특별시_송파구_송파법조타운푸르지오시티"
@@ -3655,17 +3882,117 @@
       "address": "서울 송파구 백제고분로 507\n서울 송파구 방이동 51-10",
       "roadAddress": "서울 송파구 백제고분로 507",
       "jibunAddress": "서울 송파구 방이동 51-10",
-      "phone": "",
-      "phones": [],
-      "phoneCandidates": [],
+      "phone": "02-413-5211",
+      "phones": [
+        "02-413-5211",
+        "02-425-0100",
+        "07-1339-0514",
+        "02-3431-9895",
+        "070-4245-3150",
+        "07-1344-0344",
+        "031-889-6677"
+      ],
+      "phoneCandidates": [
+        {
+          "number": "02-413-5211",
+          "score": 91,
+          "source": "114On",
+          "keyword": "성희파크빌 전화번호",
+          "sourceCounts": {
+            "114On": 1
+          },
+          "sourceDetails": {
+            "114On/네이버 스니펫": 1
+          },
+          "sourceSummary": "114On 1회"
+        },
+        {
+          "number": "02-425-0100",
+          "score": 65,
+          "source": "네이버",
+          "keyword": "성희파크빌오피스텔 관리사무소, 성희파크빌 관리사무소",
+          "sourceCounts": {
+            "네이버": 2
+          },
+          "sourceDetails": {
+            "네이버 카페검색": 2
+          },
+          "sourceSummary": "네이버 2회"
+        },
+        {
+          "number": "07-1339-0514",
+          "score": 57,
+          "source": "네이버",
+          "keyword": "서울 송파구 백제고분로 507 전화번호, 성희파크빌 전화번호",
+          "sourceCounts": {
+            "네이버": 2
+          },
+          "sourceDetails": {
+            "네이버 블로그검색": 2
+          },
+          "sourceSummary": "네이버 2회"
+        },
+        {
+          "number": "02-3431-9895",
+          "score": 51,
+          "source": "네이버",
+          "keyword": "성희파크빌오피스텔 전화번호, 성희파크빌 전화번호",
+          "sourceCounts": {
+            "네이버": 2
+          },
+          "sourceDetails": {
+            "네이버 카페검색": 2
+          },
+          "sourceSummary": "네이버 2회"
+        },
+        {
+          "number": "070-4245-3150",
+          "score": 42,
+          "source": "네이버",
+          "keyword": "성희파크빌 전화번호",
+          "sourceCounts": {
+            "네이버": 1
+          },
+          "sourceDetails": {
+            "네이버 웹검색": 1
+          },
+          "sourceSummary": "네이버 1회"
+        },
+        {
+          "number": "07-1344-0344",
+          "score": 42,
+          "source": "네이버",
+          "keyword": "성희파크빌 전화번호",
+          "sourceCounts": {
+            "네이버": 1
+          },
+          "sourceDetails": {
+            "네이버 블로그검색": 1
+          },
+          "sourceSummary": "네이버 1회"
+        },
+        {
+          "number": "031-889-6677",
+          "score": 42,
+          "source": "네이버",
+          "keyword": "성희파크빌 전화번호",
+          "sourceCounts": {
+            "네이버": 1
+          },
+          "sourceDetails": {
+            "네이버 카페검색": 1
+          },
+          "sourceSummary": "네이버 1회"
+        }
+      ],
       "households": "",
       "source": "카카오 장소검색",
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "UNKNOWN",
+      "phoneStatus": "CONFIRMED",
       "reportCount": 0,
-      "confidenceScore": 0,
+      "confidenceScore": 91,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "서울특별시_송파구_성희파크빌"
@@ -3751,17 +4078,119 @@
       "address": "서울 송파구 위례성대로12길 25\n서울 송파구 방이동 197",
       "roadAddress": "서울 송파구 위례성대로12길 25",
       "jibunAddress": "서울 송파구 방이동 197",
-      "phone": "",
-      "phones": [],
-      "phoneCandidates": [],
+      "phone": "02-414-7893",
+      "phones": [
+        "02-414-7893",
+        "02-3487-6574",
+        "02-371-2167",
+        "07-1313-0082",
+        "02-471-9756",
+        "02-414-5516",
+        "02-414-5517"
+      ],
+      "phoneCandidates": [
+        {
+          "number": "02-414-7893",
+          "score": 100,
+          "source": "네이버, 114On",
+          "keyword": "방이동 신구블레스밸리 관리사무소, 송파구 신구블레스밸리 관리사무소, 송파구 송파구 신구블레스밸리 관리사무소, 송파구 신구블레스밸리 관리실, 신구블레스밸리아파트 관리사무소, 신구블레스밸리아파트 관리실, 신구블레스밸리아파트 전화번호, 신구블레스밸리 전화번호",
+          "sourceCounts": {
+            "네이버": 10,
+            "114On": 3
+          },
+          "sourceDetails": {
+            "네이버 웹검색": 10,
+            "114On/네이버 스니펫": 3
+          },
+          "sourceSummary": "114On 3회 · 네이버 10회"
+        },
+        {
+          "number": "02-3487-6574",
+          "score": 91,
+          "source": "114On",
+          "keyword": "신구블레스밸리 관리사무소",
+          "sourceCounts": {
+            "114On": 1
+          },
+          "sourceDetails": {
+            "114On/네이버 스니펫": 1
+          },
+          "sourceSummary": "114On 1회"
+        },
+        {
+          "number": "02-371-2167",
+          "score": 59,
+          "source": "네이버",
+          "keyword": "신구블레스밸리아파트 전화번호, 신구블레스밸리 전화번호",
+          "sourceCounts": {
+            "네이버": 2
+          },
+          "sourceDetails": {
+            "네이버 블로그검색": 2
+          },
+          "sourceSummary": "네이버 2회"
+        },
+        {
+          "number": "07-1313-0082",
+          "score": 42,
+          "source": "네이버",
+          "keyword": "신구블레스밸리 전화번호",
+          "sourceCounts": {
+            "네이버": 1
+          },
+          "sourceDetails": {
+            "네이버 블로그검색": 1
+          },
+          "sourceSummary": "네이버 1회"
+        },
+        {
+          "number": "02-471-9756",
+          "score": 42,
+          "source": "네이버",
+          "keyword": "신구블레스밸리 전화번호",
+          "sourceCounts": {
+            "네이버": 1
+          },
+          "sourceDetails": {
+            "네이버 카페검색": 1
+          },
+          "sourceSummary": "네이버 1회"
+        },
+        {
+          "number": "02-414-5516",
+          "score": 42,
+          "source": "네이버",
+          "keyword": "신구블레스밸리 전화번호",
+          "sourceCounts": {
+            "네이버": 1
+          },
+          "sourceDetails": {
+            "네이버 카페검색": 1
+          },
+          "sourceSummary": "네이버 1회"
+        },
+        {
+          "number": "02-414-5517",
+          "score": 42,
+          "source": "네이버",
+          "keyword": "신구블레스밸리 전화번호",
+          "sourceCounts": {
+            "네이버": 1
+          },
+          "sourceDetails": {
+            "네이버 카페검색": 1
+          },
+          "sourceSummary": "네이버 1회"
+        }
+      ],
       "households": "",
       "source": "카카오 장소검색",
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "UNKNOWN",
+      "phoneStatus": "CONFIRMED",
       "reportCount": 0,
-      "confidenceScore": 0,
+      "confidenceScore": 100,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "서울특별시_송파구_신구블레스밸리"
