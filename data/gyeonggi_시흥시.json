@@ -1,9 +1,9 @@
 {
-  "version": 1795906442,
-  "updatedAt": "2026-11-28 22:54:02",
+  "version": 1796230060,
+  "updatedAt": "2026-12-02 16:47:40",
   "sido": "경기도",
   "sigungu": "시흥시",
-  "count": 161,
+  "count": 163,
   "items": [
     {
       "kaptCode": "",
@@ -116,6 +116,38 @@
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "경기도_시흥시_동보"
+    },
+    {
+      "kaptCode": "",
+      "name": "동원아파트 관리사무소",
+      "aliases": [
+        {
+          "name": "동원아파트 관리사무소",
+          "source": "카카오"
+        }
+      ],
+      "type": "아파트",
+      "city": "시흥시",
+      "sido": "경기도",
+      "district": "",
+      "dong": "거모동",
+      "address": "경기 시흥시 도일로112번안길 22\n경기 시흥시 거모동 1769-1",
+      "roadAddress": "경기 시흥시 도일로112번안길 22",
+      "jibunAddress": "경기 시흥시 거모동 1769-1",
+      "phone": "",
+      "phones": [],
+      "phoneCandidates": [],
+      "households": "",
+      "source": "카카오 장소검색",
+      "verifiedAt": "카카오 장소검색",
+      "detailUpdatedAt": 0,
+      "listUpdatedAt": 0,
+      "phoneStatus": "UNKNOWN",
+      "reportCount": 0,
+      "confidenceScore": 0,
+      "lastReportedAt": 0,
+      "addressQuality": "ROAD_AND_JIBUN",
+      "sharedKey": "경기도_시흥시_동원"
     },
     {
       "kaptCode": "",
@@ -2107,73 +2139,30 @@
       "address": "경기 시흥시 서울대학로278번길 19-13\n경기 시흥시 배곧동 191",
       "roadAddress": "경기 시흥시 서울대학로278번길 19-13",
       "jibunAddress": "경기 시흥시 배곧동 191",
-      "phone": "031-499-9047",
+      "phone": "010-2071-8118",
       "phones": [
-        "031-499-9047",
         "010-2071-8118",
-        "031-432-3696",
-        "031-431-3517",
         "031-497-8044",
         "010-4599-2631",
         "031-496-9444"
       ],
       "phoneCandidates": [
         {
-          "number": "031-499-9047",
-          "score": 100,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        },
-        {
           "number": "010-2071-8118",
-          "score": 100,
+          "score": 83,
           "source": "카카오",
-          "keyword": "시흥배곧C1호반써밋플레이스아파트 전화번호, 시흥배곧C1호반써밋플레이스 전화번호, existing",
+          "keyword": "시흥배곧C1호반써밋플레이스아파트 전화번호, 시흥배곧C1호반써밋플레이스 전화번호",
           "sourceCounts": {
-            "카카오": 3
+            "카카오": 2
           },
           "sourceDetails": {
-            "카카오 주소일치 전화번호 보강": 2,
-            "카카오 장소검색": 1
+            "카카오 주소일치 전화번호 보강": 2
           },
-          "sourceSummary": "카카오 3회"
-        },
-        {
-          "number": "031-432-3696",
-          "score": 97,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        },
-        {
-          "number": "031-431-3517",
-          "score": 97,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
+          "sourceSummary": "카카오 2회"
         },
         {
           "number": "031-497-8044",
-          "score": 91,
+          "score": 81,
           "source": "카카오",
           "keyword": "시흥배곧C1호반써밋플레이스아파트 전화번호, 시흥배곧C1호반써밋플레이스 전화번호",
           "sourceCounts": {
@@ -2186,7 +2175,7 @@
         },
         {
           "number": "010-4599-2631",
-          "score": 89,
+          "score": 79,
           "source": "카카오",
           "keyword": "시흥배곧C1호반써밋플레이스아파트 전화번호, 시흥배곧C1호반써밋플레이스 전화번호",
           "sourceCounts": {
@@ -2199,7 +2188,7 @@
         },
         {
           "number": "031-496-9444",
-          "score": 87,
+          "score": 77,
           "source": "카카오",
           "keyword": "시흥배곧C1호반써밋플레이스아파트 전화번호, 시흥배곧C1호반써밋플레이스 전화번호",
           "sourceCounts": {
@@ -2216,9 +2205,9 @@
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "CONFIRMED",
+      "phoneStatus": "CANDIDATE",
       "reportCount": 0,
-      "confidenceScore": 100,
+      "confidenceScore": 83,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "경기도_시흥시_시흥배곧c1호반써밋플레이스"
@@ -2246,8 +2235,8 @@
         "031-497-8495",
         "031-431-1333",
         "010-2407-0615",
-        "031-365-5030",
-        "07-1433-0644"
+        "07-1433-0644",
+        "031-365-5030"
       ],
       "phoneCandidates": [
         {
@@ -2303,7 +2292,7 @@
           "sourceSummary": "카카오 2회"
         },
         {
-          "number": "031-365-5030",
+          "number": "07-1433-0644",
           "score": 79,
           "source": "카카오",
           "keyword": "시흥배곧C2호반써밋플레이스아파트 전화번호, 시흥배곧C2호반써밋플레이스 전화번호",
@@ -2316,7 +2305,7 @@
           "sourceSummary": "카카오 2회"
         },
         {
-          "number": "07-1433-0644",
+          "number": "031-365-5030",
           "score": 77,
           "source": "카카오",
           "keyword": "시흥배곧C2호반써밋플레이스아파트 전화번호, 시흥배곧C2호반써밋플레이스 전화번호",
@@ -3149,6 +3138,38 @@
     },
     {
       "kaptCode": "",
+      "name": "호반베르디움2차더프라임아파트 후문",
+      "aliases": [
+        {
+          "name": "호반베르디움2차더프라임아파트 후문",
+          "source": "카카오"
+        }
+      ],
+      "type": "아파트",
+      "city": "시흥시",
+      "sido": "경기도",
+      "district": "",
+      "dong": "배곧동",
+      "address": "경기 시흥시 배곧동 145",
+      "roadAddress": "",
+      "jibunAddress": "경기 시흥시 배곧동 145",
+      "phone": "",
+      "phones": [],
+      "phoneCandidates": [],
+      "households": "",
+      "source": "카카오 장소검색",
+      "verifiedAt": "카카오 장소검색",
+      "detailUpdatedAt": 0,
+      "listUpdatedAt": 0,
+      "phoneStatus": "UNKNOWN",
+      "reportCount": 0,
+      "confidenceScore": 0,
+      "lastReportedAt": 0,
+      "addressQuality": "JIBUN_ONLY",
+      "sharedKey": "경기도_시흥시_호반베르디움2차프라임후문"
+    },
+    {
+      "kaptCode": "",
       "name": "호반베르디움3차센트로하임아파트",
       "aliases": [
         {
@@ -3501,52 +3522,23 @@
       "address": "경기 시흥시 옥구천동로 451\n경기 시흥시 정왕동 1876-3",
       "roadAddress": "경기 시흥시 옥구천동로 451",
       "jibunAddress": "경기 시흥시 정왕동 1876-3",
-      "phone": "031-433-1957",
+      "phone": "032-667-2388",
       "phones": [
-        "031-433-1957",
-        "032-667-2388",
-        "031-433-6991"
+        "032-667-2388"
       ],
       "phoneCandidates": [
         {
-          "number": "031-433-1957",
-          "score": 100,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        },
-        {
           "number": "032-667-2388",
-          "score": 100,
+          "score": 77,
           "source": "카카오",
-          "keyword": "부성파스텔아파트 전화번호, 부성파스텔 전화번호, existing",
+          "keyword": "부성파스텔아파트 전화번호, 부성파스텔 전화번호",
           "sourceCounts": {
-            "카카오": 3
+            "카카오": 2
           },
           "sourceDetails": {
-            "카카오 주소일치 전화번호 보강": 2,
-            "카카오 장소검색": 1
+            "카카오 주소일치 전화번호 보강": 2
           },
-          "sourceSummary": "카카오 3회"
-        },
-        {
-          "number": "031-433-6991",
-          "score": 97,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
+          "sourceSummary": "카카오 2회"
         }
       ],
       "households": "",
@@ -3554,9 +3546,9 @@
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "CONFIRMED",
+      "phoneStatus": "CANDIDATE",
       "reportCount": 0,
-      "confidenceScore": 100,
+      "confidenceScore": 77,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "경기도_시흥시_부성파스텔"
@@ -4269,61 +4261,17 @@
       "address": "경기 시흥시 은계중앙로 247\n경기 시흥시 은행동 607",
       "roadAddress": "경기 시흥시 은계중앙로 247",
       "jibunAddress": "경기 시흥시 은행동 607",
-      "phone": "031-404-4849",
-      "phones": [
-        "031-404-4849",
-        "031-404-4221",
-        "031-315-9700"
-      ],
-      "phoneCandidates": [
-        {
-          "number": "031-404-4849",
-          "score": 100,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        },
-        {
-          "number": "031-404-4221",
-          "score": 97,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        },
-        {
-          "number": "031-315-9700",
-          "score": 97,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        }
-      ],
+      "phone": "",
+      "phones": [],
+      "phoneCandidates": [],
       "households": "",
       "source": "카카오 장소검색",
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "CONFIRMED",
+      "phoneStatus": "UNKNOWN",
       "reportCount": 0,
-      "confidenceScore": 100,
+      "confidenceScore": 0,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "경기도_시흥시_럭스나인은계"
@@ -4521,61 +4469,17 @@
       "address": "경기 시흥시 시흥대로1074번길 16\n경기 시흥시 은행동 289-37",
       "roadAddress": "경기 시흥시 시흥대로1074번길 16",
       "jibunAddress": "경기 시흥시 은행동 289-37",
-      "phone": "031-318-4998",
-      "phones": [
-        "031-318-4998",
-        "031-364-8331",
-        "031-318-6007"
-      ],
-      "phoneCandidates": [
-        {
-          "number": "031-318-4998",
-          "score": 100,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        },
-        {
-          "number": "031-364-8331",
-          "score": 97,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        },
-        {
-          "number": "031-318-6007",
-          "score": 97,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        }
-      ],
+      "phone": "",
+      "phones": [],
+      "phoneCandidates": [],
       "households": "",
       "source": "카카오 장소검색",
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "CONFIRMED",
+      "phoneStatus": "UNKNOWN",
       "reportCount": 0,
-      "confidenceScore": 100,
+      "confidenceScore": 0,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "경기도_시흥시_시흥은계에피트"
@@ -5796,61 +5700,17 @@
       "address": "경기 시흥시 장현순환로 20\n경기 시흥시 장현동 588",
       "roadAddress": "경기 시흥시 장현순환로 20",
       "jibunAddress": "경기 시흥시 장현동 588",
-      "phone": "031-311-7686",
-      "phones": [
-        "031-311-7686",
-        "031-311-7685",
-        "031-311-0958"
-      ],
-      "phoneCandidates": [
-        {
-          "number": "031-311-7686",
-          "score": 100,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        },
-        {
-          "number": "031-311-7685",
-          "score": 97,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        },
-        {
-          "number": "031-311-0958",
-          "score": 97,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        }
-      ],
+      "phone": "",
+      "phones": [],
+      "phoneCandidates": [],
       "households": "",
       "source": "카카오 장소검색",
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "CONFIRMED",
+      "phoneStatus": "UNKNOWN",
       "reportCount": 0,
-      "confidenceScore": 100,
+      "confidenceScore": 0,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "경기도_시흥시_장현서한이다음포레미엘"
@@ -6336,6 +6196,55 @@
     },
     {
       "kaptCode": "",
+      "name": "무진아파트 관리사무소",
+      "aliases": [
+        {
+          "name": "무진아파트 관리사무소",
+          "source": "카카오"
+        }
+      ],
+      "type": "아파트",
+      "city": "시흥시",
+      "sido": "경기도",
+      "district": "",
+      "dong": "정왕동",
+      "address": "경기 시흥시 중심상가로 350\n경기 시흥시 정왕동 1629",
+      "roadAddress": "경기 시흥시 중심상가로 350",
+      "jibunAddress": "경기 시흥시 정왕동 1629",
+      "phone": "031-497-5091",
+      "phones": [
+        "031-497-5091"
+      ],
+      "phoneCandidates": [
+        {
+          "number": "031-497-5091",
+          "score": 100,
+          "source": "카카오",
+          "keyword": "시흥시 아파트 관리사무소, existing, 경기 시흥시 정왕동 1629 관리사무소, 경기 시흥시 정왕동 1629 관리실, 경기 시흥시 중심상가로 350 관리사무소, 경기 시흥시 중심상가로 350 관리실, 정왕동 무진 관리사무소, 시흥시 무진 관리사무소, 시흥시 무진 관리실, 무진아파트 관리사무소 전화번호, 무진 전화번호",
+          "sourceCounts": {
+            "카카오": 11
+          },
+          "sourceDetails": {
+            "카카오 장소검색": 2,
+            "카카오 주소일치 전화번호 보강": 9
+          },
+          "sourceSummary": "카카오 11회"
+        }
+      ],
+      "households": "",
+      "source": "카카오 장소검색",
+      "verifiedAt": "카카오 장소검색",
+      "detailUpdatedAt": 0,
+      "listUpdatedAt": 0,
+      "phoneStatus": "CONFIRMED",
+      "reportCount": 0,
+      "confidenceScore": 100,
+      "lastReportedAt": 0,
+      "addressQuality": "ROAD_AND_JIBUN",
+      "sharedKey": "경기도_시흥시_무진"
+    },
+    {
+      "kaptCode": "",
       "name": "더샵",
       "aliases": [
         {
@@ -6558,82 +6467,6 @@
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "경기도_시흥시_시화계룡1차"
-    },
-    {
-      "kaptCode": "",
-      "name": "시화동원아파트 관리사무소",
-      "aliases": [
-        {
-          "name": "시화동원아파트 관리사무소",
-          "source": "카카오"
-        }
-      ],
-      "type": "아파트",
-      "city": "시흥시",
-      "sido": "경기도",
-      "district": "",
-      "dong": "정왕동",
-      "address": "경기 시흥시 봉화로 18\n경기 시흥시 정왕동 1878-5",
-      "roadAddress": "경기 시흥시 봉화로 18",
-      "jibunAddress": "경기 시흥시 정왕동 1878-5",
-      "phone": "031-433-3380",
-      "phones": [
-        "031-433-3380",
-        "031-499-9186",
-        "031-492-6051"
-      ],
-      "phoneCandidates": [
-        {
-          "number": "031-433-3380",
-          "score": 100,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        },
-        {
-          "number": "031-499-9186",
-          "score": 97,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        },
-        {
-          "number": "031-492-6051",
-          "score": 97,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        }
-      ],
-      "households": "",
-      "source": "카카오 장소검색",
-      "verifiedAt": "카카오 장소검색",
-      "detailUpdatedAt": 0,
-      "listUpdatedAt": 0,
-      "phoneStatus": "CONFIRMED",
-      "reportCount": 0,
-      "confidenceScore": 100,
-      "lastReportedAt": 0,
-      "addressQuality": "ROAD_AND_JIBUN",
-      "sharedKey": "경기도_시흥시_시화동원"
     },
     {
       "kaptCode": "",
@@ -7525,10 +7358,10 @@
     },
     {
       "kaptCode": "",
-      "name": "한일아파트 관리사무소",
+      "name": "한일아파트",
       "aliases": [
         {
-          "name": "한일아파트 관리사무소",
+          "name": "한일아파트",
           "source": "카카오"
         }
       ],
@@ -7550,28 +7383,27 @@
           "number": "031-431-1067",
           "score": 100,
           "source": "카카오",
-          "keyword": "시흥시 아파트 관리사무소, existing, 경기 시흥시 정왕동 1865 관리사무소, 경기 시흥시 정왕동 1865 관리실, 경기 시흥시 정왕대로53번길 29 관리사무소, 경기 시흥시 정왕대로53번길 29 관리실, 정왕동 한일 관리사무소, 시흥시 한일 관리사무소, 시흥시 한일 관리실, 한일아파트 관리사무소 전화번호, 한일 ",
+          "keyword": "경기 시흥시 정왕동 1865 관리사무소, 경기 시흥시 정왕동 1865 관리실, 경기 시흥시 정왕대로53번길 29 관리사무소, 경기 시흥시 정왕대로53번길 29 관리실, 정왕동 한일 관리사무소, 시흥시 한일 관리사무소, 시흥시 한일 관리실, 한일아파트 관리사무소, 한일아파트 관리실, 한일아파트 관리단, 한일 관리단",
           "sourceCounts": {
-            "카카오": 11
+            "카카오": 13
           },
           "sourceDetails": {
-            "카카오 장소검색": 2,
-            "카카오 주소일치 전화번호 보강": 9
+            "카카오 주소일치 전화번호 보강": 13
           },
-          "sourceSummary": "카카오 11회"
+          "sourceSummary": "카카오 13회"
         },
         {
           "number": "031-665-8186",
-          "score": 77,
+          "score": 100,
           "source": "카카오",
-          "keyword": "한일아파트 관리사무소 전화번호, 한일 전화번호",
+          "keyword": "한일아파트 관리사무소, 한일아파트 관리실, 한일 관리사무소, 한일 관리실, 한일아파트 관리단, 한일 관리단",
           "sourceCounts": {
-            "카카오": 2
+            "카카오": 6
           },
           "sourceDetails": {
-            "카카오 주소일치 전화번호 보강": 2
+            "카카오 주소일치 전화번호 보강": 6
           },
-          "sourceSummary": "카카오 2회"
+          "sourceSummary": "카카오 6회"
         }
       ],
       "households": "",
