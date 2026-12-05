@@ -1,6 +1,6 @@
 {
-  "version": 1796237289,
-  "updatedAt": "2026-12-02 18:48:09",
+  "version": 1796511128,
+  "updatedAt": "2026-12-05 22:52:08",
   "sido": "서울특별시",
   "sigungu": "강서구",
   "count": 94,
@@ -528,17 +528,61 @@
       "address": "서울 강서구 양천로57길 10-11\n서울 강서구 가양동 1480-1",
       "roadAddress": "서울 강서구 양천로57길 10-11",
       "jibunAddress": "서울 강서구 가양동 1480-1",
-      "phone": "",
-      "phones": [],
-      "phoneCandidates": [],
+      "phone": "02-521-5000",
+      "phones": [
+        "02-521-5000",
+        "02-3665-0114",
+        "02-2668-4455"
+      ],
+      "phoneCandidates": [
+        {
+          "number": "02-521-5000",
+          "score": 100,
+          "source": "네이버부동산",
+          "keyword": "naver_land_management",
+          "sourceCounts": {
+            "네이버부동산": 1
+          },
+          "sourceDetails": {
+            "네이버부동산 관리사무소": 1
+          },
+          "sourceSummary": "네이버부동산 1회"
+        },
+        {
+          "number": "02-3665-0114",
+          "score": 97,
+          "source": "네이버부동산",
+          "keyword": "naver_land_management",
+          "sourceCounts": {
+            "네이버부동산": 1
+          },
+          "sourceDetails": {
+            "네이버부동산 관리사무소": 1
+          },
+          "sourceSummary": "네이버부동산 1회"
+        },
+        {
+          "number": "02-2668-4455",
+          "score": 97,
+          "source": "네이버부동산",
+          "keyword": "naver_land_management",
+          "sourceCounts": {
+            "네이버부동산": 1
+          },
+          "sourceDetails": {
+            "네이버부동산 관리사무소": 1
+          },
+          "sourceSummary": "네이버부동산 1회"
+        }
+      ],
       "households": "",
       "source": "카카오 장소검색",
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "UNKNOWN",
+      "phoneStatus": "CONFIRMED",
       "reportCount": 0,
-      "confidenceScore": 0,
+      "confidenceScore": 100,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "서울특별시_강서구_이스타빌2차"

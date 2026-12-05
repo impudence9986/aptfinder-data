@@ -1,6 +1,6 @@
 {
-  "version": 1796237963,
-  "updatedAt": "2026-12-02 18:59:23",
+  "version": 1796511149,
+  "updatedAt": "2026-12-05 22:52:29",
   "sido": "서울특별시",
   "sigungu": "구로구",
   "count": 65,
@@ -2827,17 +2827,33 @@
       "address": "서울 구로구 오류동 111-1",
       "roadAddress": "",
       "jibunAddress": "서울 구로구 오류동 111-1",
-      "phone": "",
-      "phones": [],
-      "phoneCandidates": [],
+      "phone": "02-2060-1685",
+      "phones": [
+        "02-2060-1685"
+      ],
+      "phoneCandidates": [
+        {
+          "number": "02-2060-1685",
+          "score": 100,
+          "source": "네이버부동산",
+          "keyword": "naver_land_management",
+          "sourceCounts": {
+            "네이버부동산": 1
+          },
+          "sourceDetails": {
+            "네이버부동산 관리사무소": 1
+          },
+          "sourceSummary": "네이버부동산 1회"
+        }
+      ],
       "households": "",
       "source": "카카오 장소검색",
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "UNKNOWN",
+      "phoneStatus": "CONFIRMED",
       "reportCount": 0,
-      "confidenceScore": 0,
+      "confidenceScore": 100,
       "lastReportedAt": 0,
       "addressQuality": "JIBUN_ONLY",
       "sharedKey": "서울특별시_구로구_온수역자이그랑블예정"
