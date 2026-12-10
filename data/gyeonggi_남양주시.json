@@ -1,6 +1,6 @@
 {
-  "version": 1796510775,
-  "updatedAt": "2026-12-05 22:46:15",
+  "version": 1796892628,
+  "updatedAt": "2026-12-10 08:50:28",
   "sido": "경기도",
   "sigungu": "남양주시",
   "count": 191,
@@ -1055,17 +1055,33 @@
       "address": "경기 남양주시 다산순환로 242\n경기 남양주시 다산동 6015",
       "roadAddress": "경기 남양주시 다산순환로 242",
       "jibunAddress": "경기 남양주시 다산동 6015",
-      "phone": "",
-      "phones": [],
-      "phoneCandidates": [],
+      "phone": "031-566-0396",
+      "phones": [
+        "031-566-0396"
+      ],
+      "phoneCandidates": [
+        {
+          "number": "031-566-0396",
+          "score": 77,
+          "source": "카카오",
+          "keyword": "다산자이폴라리스아파트 전화번호, 다산자이폴라리스 전화번호",
+          "sourceCounts": {
+            "카카오": 2
+          },
+          "sourceDetails": {
+            "카카오 주소일치 전화번호 보강": 2
+          },
+          "sourceSummary": "카카오 2회"
+        }
+      ],
       "households": "",
       "source": "카카오 장소검색",
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "UNKNOWN",
+      "phoneStatus": "CANDIDATE",
       "reportCount": 0,
-      "confidenceScore": 0,
+      "confidenceScore": 77,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "경기도_남양주시_다산자이폴라리스"
@@ -1664,7 +1680,6 @@
       "phone": "031-558-2521",
       "phones": [
         "031-558-2521",
-        "031-568-8260",
         "031-558-0455",
         "031-556-7705",
         "031-557-2077"
@@ -1682,19 +1697,6 @@
             "카카오 주소일치 전화번호 보강": 11
           },
           "sourceSummary": "카카오 11회"
-        },
-        {
-          "number": "031-568-8260",
-          "score": 100,
-          "source": "카카오",
-          "keyword": "경기 남양주시 다산동 4002-1 관리사무소, 경기 남양주시 다산동 4002-1 관리실, 경기 남양주시 도농로 34 관리사무소, 경기 남양주시 도농로 34 관리실",
-          "sourceCounts": {
-            "카카오": 4
-          },
-          "sourceDetails": {
-            "카카오 주소일치 전화번호 보강": 4
-          },
-          "sourceSummary": "카카오 4회"
         },
         {
           "number": "031-558-0455",
@@ -2364,6 +2366,54 @@
     },
     {
       "kaptCode": "",
+      "name": "미리내마을4-4단지아파트",
+      "aliases": [
+        {
+          "name": "미리내마을4-4단지아파트",
+          "source": "카카오"
+        }
+      ],
+      "type": "아파트",
+      "city": "남양주시",
+      "sido": "경기도",
+      "district": "",
+      "dong": "별내동",
+      "address": "경기 남양주시 별내3로 23\n경기 남양주시 별내동 1037",
+      "roadAddress": "경기 남양주시 별내3로 23",
+      "jibunAddress": "경기 남양주시 별내동 1037",
+      "phone": "031-574-6296",
+      "phones": [
+        "031-574-6296"
+      ],
+      "phoneCandidates": [
+        {
+          "number": "031-574-6296",
+          "score": 100,
+          "source": "카카오",
+          "keyword": "경기 남양주시 별내동 1037 관리사무소, 경기 남양주시 별내동 1037 관리실, 경기 남양주시 별내3로 23 관리사무소, 경기 남양주시 별내3로 23 관리실, 별내동 미리내마을4-4단지 관리사무소, 남양주시 미리내마을4-4단지 관리사무소, 남양주시 미리내마을4-4단지 관리실, 미리내마을4-4단지아파트 관리사무소, 미리내",
+          "sourceCounts": {
+            "카카오": 15
+          },
+          "sourceDetails": {
+            "카카오 주소일치 전화번호 보강": 15
+          },
+          "sourceSummary": "카카오 15회"
+        }
+      ],
+      "households": "",
+      "source": "카카오 장소검색",
+      "verifiedAt": "카카오 장소검색",
+      "detailUpdatedAt": 0,
+      "listUpdatedAt": 0,
+      "phoneStatus": "CONFIRMED",
+      "reportCount": 0,
+      "confidenceScore": 100,
+      "lastReportedAt": 0,
+      "addressQuality": "ROAD_AND_JIBUN",
+      "sharedKey": "경기도_남양주시_미리내마을44"
+    },
+    {
+      "kaptCode": "",
       "name": "백상앨리츠1차오피스텔",
       "aliases": [
         {
@@ -2433,25 +2483,11 @@
         "031-516-7845",
         "070-4996-4940",
         "010-3999-0905",
-        "07-1442-7952",
-        "070-4090-2091"
+        "07-1442-7952"
       ],
       "phoneCandidates": [
         {
           "number": "031-574-3618",
-          "score": 87,
-          "source": "카카오",
-          "keyword": "백상앨리츠2차오피스텔 전화번호, 백상앨리츠2차 전화번호",
-          "sourceCounts": {
-            "카카오": 2
-          },
-          "sourceDetails": {
-            "카카오 주소일치 전화번호 보강": 2
-          },
-          "sourceSummary": "카카오 2회"
-        },
-        {
-          "number": "031-516-7845",
           "score": 85,
           "source": "카카오",
           "keyword": "백상앨리츠2차오피스텔 전화번호, 백상앨리츠2차 전화번호",
@@ -2464,7 +2500,7 @@
           "sourceSummary": "카카오 2회"
         },
         {
-          "number": "070-4996-4940",
+          "number": "031-516-7845",
           "score": 83,
           "source": "카카오",
           "keyword": "백상앨리츠2차오피스텔 전화번호, 백상앨리츠2차 전화번호",
@@ -2477,7 +2513,7 @@
           "sourceSummary": "카카오 2회"
         },
         {
-          "number": "010-3999-0905",
+          "number": "070-4996-4940",
           "score": 81,
           "source": "카카오",
           "keyword": "백상앨리츠2차오피스텔 전화번호, 백상앨리츠2차 전화번호",
@@ -2490,7 +2526,7 @@
           "sourceSummary": "카카오 2회"
         },
         {
-          "number": "07-1442-7952",
+          "number": "010-3999-0905",
           "score": 79,
           "source": "카카오",
           "keyword": "백상앨리츠2차오피스텔 전화번호, 백상앨리츠2차 전화번호",
@@ -2503,7 +2539,7 @@
           "sourceSummary": "카카오 2회"
         },
         {
-          "number": "070-4090-2091",
+          "number": "07-1442-7952",
           "score": 77,
           "source": "카카오",
           "keyword": "백상앨리츠2차오피스텔 전화번호, 백상앨리츠2차 전화번호",
@@ -2523,7 +2559,7 @@
       "listUpdatedAt": 0,
       "phoneStatus": "CONFIRMED",
       "reportCount": 0,
-      "confidenceScore": 87,
+      "confidenceScore": 85,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "경기도_남양주시_백상앨리츠2차"
@@ -2658,27 +2694,13 @@
       "address": "경기 남양주시 덕송1로 30\n경기 남양주시 별내동 852",
       "roadAddress": "경기 남양주시 덕송1로 30",
       "jibunAddress": "경기 남양주시 별내동 852",
-      "phone": "031-575-4881",
+      "phone": "031-575-5983",
       "phones": [
-        "031-575-4881",
         "031-575-5983",
         "031-573-4527",
         "070-8950-5428"
       ],
       "phoneCandidates": [
-        {
-          "number": "031-575-4881",
-          "score": 100,
-          "source": "카카오",
-          "keyword": "별내동 별내아이파크2차 관리사무소, 남양주시 별내아이파크2차 관리사무소, 남양주시 별내아이파크2차 관리실, 별내아이파크2차아파트 관리사무소, 별내아이파크2차아파트 관리실, 별내아이파크2차아파트 전화번호, 별내아이파크2차아파트 관리단, 별내아이파크2차 전화번호, 별내아이파크2차 관리단",
-          "sourceCounts": {
-            "카카오": 11
-          },
-          "sourceDetails": {
-            "카카오 주소일치 전화번호 보강": 11
-          },
-          "sourceSummary": "카카오 11회"
-        },
         {
           "number": "031-575-5983",
           "score": 100,
@@ -2694,7 +2716,7 @@
         },
         {
           "number": "031-573-4527",
-          "score": 81,
+          "score": 79,
           "source": "카카오",
           "keyword": "별내아이파크2차아파트 전화번호, 별내아이파크2차 전화번호",
           "sourceCounts": {
@@ -2707,7 +2729,7 @@
         },
         {
           "number": "070-8950-5428",
-          "score": 79,
+          "score": 77,
           "source": "카카오",
           "keyword": "별내아이파크2차아파트 전화번호, 별내아이파크2차 전화번호",
           "sourceCounts": {
@@ -3220,47 +3242,17 @@
       "address": "경기 남양주시 별내3로 185\n경기 남양주시 별내동 919",
       "roadAddress": "경기 남양주시 별내3로 185",
       "jibunAddress": "경기 남양주시 별내동 919",
-      "phone": "031-528-3074",
-      "phones": [
-        "031-528-3074",
-        "031-527-3071"
-      ],
-      "phoneCandidates": [
-        {
-          "number": "031-528-3074",
-          "score": 100,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        },
-        {
-          "number": "031-527-3071",
-          "score": 97,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        }
-      ],
+      "phone": "",
+      "phones": [],
+      "phoneCandidates": [],
       "households": "",
       "source": "카카오 장소검색",
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "CONFIRMED",
+      "phoneStatus": "UNKNOWN",
       "reportCount": 0,
-      "confidenceScore": 100,
+      "confidenceScore": 0,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "경기도_남양주시_별내효성해링턴코트"
@@ -3285,26 +3277,12 @@
       "phone": "031-527-1548",
       "phones": [
         "031-527-1548",
-        "031-573-7074",
         "031-527-3181",
         "031-677-4280"
       ],
       "phoneCandidates": [
         {
           "number": "031-527-1548",
-          "score": 83,
-          "source": "카카오",
-          "keyword": "스마트리치안오피스텔 전화번호, 스마트리치안 전화번호",
-          "sourceCounts": {
-            "카카오": 2
-          },
-          "sourceDetails": {
-            "카카오 주소일치 전화번호 보강": 2
-          },
-          "sourceSummary": "카카오 2회"
-        },
-        {
-          "number": "031-573-7074",
           "score": 81,
           "source": "카카오",
           "keyword": "스마트리치안오피스텔 전화번호, 스마트리치안 전화번호",
@@ -3350,7 +3328,7 @@
       "listUpdatedAt": 0,
       "phoneStatus": "CANDIDATE",
       "reportCount": 0,
-      "confidenceScore": 83,
+      "confidenceScore": 81,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "경기도_남양주시_스마트리치안"
@@ -3600,25 +3578,11 @@
       "phone": "031-575-5783",
       "phones": [
         "031-575-5783",
-        "031-574-2400",
         "031-574-7962"
       ],
       "phoneCandidates": [
         {
           "number": "031-575-5783",
-          "score": 81,
-          "source": "카카오",
-          "keyword": "남양주오남금호어울림아파트 전화번호, 남양주오남금호어울림 전화번호",
-          "sourceCounts": {
-            "카카오": 2
-          },
-          "sourceDetails": {
-            "카카오 주소일치 전화번호 보강": 2
-          },
-          "sourceSummary": "카카오 2회"
-        },
-        {
-          "number": "031-574-2400",
           "score": 79,
           "source": "카카오",
           "keyword": "남양주오남금호어울림아파트 전화번호, 남양주오남금호어울림 전화번호",
@@ -3651,7 +3615,7 @@
       "listUpdatedAt": 0,
       "phoneStatus": "CANDIDATE",
       "reportCount": 0,
-      "confidenceScore": 81,
+      "confidenceScore": 79,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "경기도_남양주시_남양주오남금호어울림"
@@ -4066,20 +4030,36 @@
       "sido": "경기도",
       "district": "",
       "dong": "오남읍",
-      "address": "경기 남양주시 오남읍 진건오남로884번길 56-58\n경기 남양주시 오남읍 양지리 101",
-      "roadAddress": "경기 남양주시 오남읍 진건오남로884번길 56-58",
+      "address": "경기 남양주시 오남읍 진건오남로 795\n경기 남양주시 오남읍 양지리 101",
+      "roadAddress": "경기 남양주시 오남읍 진건오남로 795",
       "jibunAddress": "경기 남양주시 오남읍 양지리 101",
-      "phone": "",
-      "phones": [],
-      "phoneCandidates": [],
+      "phone": "031-575-8042",
+      "phones": [
+        "031-575-8042"
+      ],
+      "phoneCandidates": [
+        {
+          "number": "031-575-8042",
+          "score": 77,
+          "source": "카카오",
+          "keyword": "경기 남양주시 오남읍 진건오남로 795 관리사무소, 경기 남양주시 오남읍 진건오남로 795 관리실",
+          "sourceCounts": {
+            "카카오": 2
+          },
+          "sourceDetails": {
+            "카카오 주소일치 전화번호 보강": 2
+          },
+          "sourceSummary": "카카오 2회"
+        }
+      ],
       "households": "",
       "source": "카카오 장소검색",
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "UNKNOWN",
+      "phoneStatus": "CANDIDATE",
       "reportCount": 0,
-      "confidenceScore": 0,
+      "confidenceScore": 77,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "경기도_남양주시_오남역서희스타힐스여의재12030년08월예정"
@@ -4517,33 +4497,17 @@
       "address": "경기 남양주시 와부읍 덕소로 180\n경기 남양주시 와부읍 도곡리 986-1",
       "roadAddress": "경기 남양주시 와부읍 덕소로 180",
       "jibunAddress": "경기 남양주시 와부읍 도곡리 986-1",
-      "phone": "031-521-9940",
-      "phones": [
-        "031-521-9940"
-      ],
-      "phoneCandidates": [
-        {
-          "number": "031-521-9940",
-          "score": 100,
-          "source": "카카오",
-          "keyword": "경기 남양주시 와부읍 도곡리 986-1 관리사무소, 경기 남양주시 와부읍 도곡리 986-1 관리실, 경기 남양주시 와부읍 덕소로 180 관리사무소, 경기 남양주시 와부읍 덕소로 180 관리실, 와부읍 덕소두산위브 관리사무소, 남양주시 덕소두산위브 관리사무소, 남양주시 덕소두산위브 관리실, 덕소두산위브아파트 관리사무소, 덕",
-          "sourceCounts": {
-            "카카오": 15
-          },
-          "sourceDetails": {
-            "카카오 주소일치 전화번호 보강": 15
-          },
-          "sourceSummary": "카카오 15회"
-        }
-      ],
+      "phone": "",
+      "phones": [],
+      "phoneCandidates": [],
       "households": "",
       "source": "카카오 장소검색",
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "CONFIRMED",
+      "phoneStatus": "UNKNOWN",
       "reportCount": 0,
-      "confidenceScore": 100,
+      "confidenceScore": 0,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "경기도_남양주시_덕소두산위브"
@@ -4745,6 +4709,55 @@
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "경기도_남양주시_도심역한양수자인리버파인"
+    },
+    {
+      "kaptCode": "",
+      "name": "더샵색소폰연습실",
+      "aliases": [
+        {
+          "name": "더샵색소폰연습실",
+          "source": "카카오"
+        }
+      ],
+      "type": "아파트",
+      "city": "남양주시",
+      "sido": "경기도",
+      "district": "",
+      "dong": "와부읍",
+      "address": "경기 남양주시 와부읍 수레로 26\n경기 남양주시 와부읍 덕소리 491-24",
+      "roadAddress": "경기 남양주시 와부읍 수레로 26",
+      "jibunAddress": "경기 남양주시 와부읍 덕소리 491-24",
+      "phone": "010-5688-6374",
+      "phones": [
+        "010-5688-6374"
+      ],
+      "phoneCandidates": [
+        {
+          "number": "010-5688-6374",
+          "score": 96,
+          "source": "카카오",
+          "keyword": "남양주시 더샵, existing, 더샵색소폰연습실 전화번호",
+          "sourceCounts": {
+            "카카오": 3
+          },
+          "sourceDetails": {
+            "카카오 장소검색": 2,
+            "카카오 주소일치 전화번호 보강": 1
+          },
+          "sourceSummary": "카카오 3회"
+        }
+      ],
+      "households": "",
+      "source": "카카오 장소검색",
+      "verifiedAt": "카카오 장소검색",
+      "detailUpdatedAt": 0,
+      "listUpdatedAt": 0,
+      "phoneStatus": "CONFIRMED",
+      "reportCount": 0,
+      "confidenceScore": 96,
+      "lastReportedAt": 0,
+      "addressQuality": "ROAD_AND_JIBUN",
+      "sharedKey": "경기도_남양주시_샵색소폰연습실"
     },
     {
       "kaptCode": "",
@@ -5111,8 +5124,7 @@
       "phone": "031-527-7862",
       "phones": [
         "031-527-7862",
-        "031-686-9293",
-        "053-812-9355"
+        "031-686-9293"
       ],
       "phoneCandidates": [
         {
@@ -5130,19 +5142,6 @@
         },
         {
           "number": "031-686-9293",
-          "score": 100,
-          "source": "카카오",
-          "keyword": "부영사랑으로아파트 관리사무소, 부영사랑으로아파트 관리실, 부영사랑으로 관리사무소, 부영사랑으로 관리실, 부영사랑으로아파트 관리단, 부영사랑으로 관리단",
-          "sourceCounts": {
-            "카카오": 6
-          },
-          "sourceDetails": {
-            "카카오 주소일치 전화번호 보강": 6
-          },
-          "sourceSummary": "카카오 6회"
-        },
-        {
-          "number": "053-812-9355",
           "score": 100,
           "source": "카카오",
           "keyword": "부영사랑으로아파트 관리사무소, 부영사랑으로아파트 관리실, 부영사랑으로 관리사무소, 부영사랑으로 관리실, 부영사랑으로아파트 관리단, 부영사랑으로 관리단",
@@ -5468,54 +5467,6 @@
     },
     {
       "kaptCode": "",
-      "name": "정광산호아파트",
-      "aliases": [
-        {
-          "name": "정광산호아파트",
-          "source": "카카오"
-        }
-      ],
-      "type": "아파트",
-      "city": "남양주시",
-      "sido": "경기도",
-      "district": "",
-      "dong": "진접읍",
-      "address": "경기 남양주시 진접읍 금강로 1530-13\n경기 남양주시 진접읍 장현리 51-1",
-      "roadAddress": "경기 남양주시 진접읍 금강로 1530-13",
-      "jibunAddress": "경기 남양주시 진접읍 장현리 51-1",
-      "phone": "031-527-7929",
-      "phones": [
-        "031-527-7929"
-      ],
-      "phoneCandidates": [
-        {
-          "number": "031-527-7929",
-          "score": 77,
-          "source": "카카오",
-          "keyword": "정광산호아파트 전화번호, 정광산호 전화번호",
-          "sourceCounts": {
-            "카카오": 2
-          },
-          "sourceDetails": {
-            "카카오 주소일치 전화번호 보강": 2
-          },
-          "sourceSummary": "카카오 2회"
-        }
-      ],
-      "households": "",
-      "source": "카카오 장소검색",
-      "verifiedAt": "카카오 장소검색",
-      "detailUpdatedAt": 0,
-      "listUpdatedAt": 0,
-      "phoneStatus": "CANDIDATE",
-      "reportCount": 0,
-      "confidenceScore": 77,
-      "lastReportedAt": 0,
-      "addressQuality": "ROAD_AND_JIBUN",
-      "sharedKey": "경기도_남양주시_정광산호"
-    },
-    {
-      "kaptCode": "",
       "name": "진접삼부르네상스더퍼스트아파트",
       "aliases": [
         {
@@ -5827,6 +5778,68 @@
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "경기도_남양주시_진접역투웨니퍼스트르메트로"
+    },
+    {
+      "kaptCode": "",
+      "name": "진접하우스토리아파트",
+      "aliases": [
+        {
+          "name": "진접하우스토리아파트",
+          "source": "카카오"
+        }
+      ],
+      "type": "아파트",
+      "city": "남양주시",
+      "sido": "경기도",
+      "district": "",
+      "dong": "진접읍",
+      "address": "경기 남양주시 진접읍 금강로 1530-14\n경기 남양주시 진접읍 장현리 710",
+      "roadAddress": "경기 남양주시 진접읍 금강로 1530-14",
+      "jibunAddress": "경기 남양주시 진접읍 장현리 710",
+      "phone": "010-9000-2653",
+      "phones": [
+        "010-9000-2653",
+        "031-527-2405"
+      ],
+      "phoneCandidates": [
+        {
+          "number": "010-9000-2653",
+          "score": 79,
+          "source": "카카오",
+          "keyword": "진접하우스토리아파트 전화번호, 진접하우스토리 전화번호",
+          "sourceCounts": {
+            "카카오": 2
+          },
+          "sourceDetails": {
+            "카카오 주소일치 전화번호 보강": 2
+          },
+          "sourceSummary": "카카오 2회"
+        },
+        {
+          "number": "031-527-2405",
+          "score": 77,
+          "source": "카카오",
+          "keyword": "진접하우스토리아파트 전화번호, 진접하우스토리 전화번호",
+          "sourceCounts": {
+            "카카오": 2
+          },
+          "sourceDetails": {
+            "카카오 주소일치 전화번호 보강": 2
+          },
+          "sourceSummary": "카카오 2회"
+        }
+      ],
+      "households": "",
+      "source": "카카오 장소검색",
+      "verifiedAt": "카카오 장소검색",
+      "detailUpdatedAt": 0,
+      "listUpdatedAt": 0,
+      "phoneStatus": "CANDIDATE",
+      "reportCount": 0,
+      "confidenceScore": 79,
+      "lastReportedAt": 0,
+      "addressQuality": "ROAD_AND_JIBUN",
+      "sharedKey": "경기도_남양주시_진접하우스토리"
     },
     {
       "kaptCode": "",
@@ -6437,38 +6450,6 @@
     },
     {
       "kaptCode": "",
-      "name": "평내마젤란21아파트",
-      "aliases": [
-        {
-          "name": "평내마젤란21아파트",
-          "source": "카카오"
-        }
-      ],
-      "type": "아파트",
-      "city": "남양주시",
-      "sido": "경기도",
-      "district": "",
-      "dong": "평내동",
-      "address": "경기 남양주시 평내로 89\n경기 남양주시 평내동 551",
-      "roadAddress": "경기 남양주시 평내로 89",
-      "jibunAddress": "경기 남양주시 평내동 551",
-      "phone": "",
-      "phones": [],
-      "phoneCandidates": [],
-      "households": "",
-      "source": "카카오 장소검색",
-      "verifiedAt": "카카오 장소검색",
-      "detailUpdatedAt": 0,
-      "listUpdatedAt": 0,
-      "phoneStatus": "UNKNOWN",
-      "reportCount": 0,
-      "confidenceScore": 0,
-      "lastReportedAt": 0,
-      "addressQuality": "ROAD_AND_JIBUN",
-      "sharedKey": "경기도_남양주시_평내마젤란21"
-    },
-    {
-      "kaptCode": "",
       "name": "평내와이즈힐아파트",
       "aliases": [
         {
@@ -6615,7 +6596,6 @@
       "phone": "031-511-1291",
       "phones": [
         "031-511-1291",
-        "031-591-6677",
         "031-592-8285",
         "031-595-6788",
         "07-1424-1725",
@@ -6625,19 +6605,6 @@
       "phoneCandidates": [
         {
           "number": "031-511-1291",
-          "score": 63,
-          "source": "카카오",
-          "keyword": "로제카운티 전화번호",
-          "sourceCounts": {
-            "카카오": 1
-          },
-          "sourceDetails": {
-            "카카오 주소일치 전화번호 보강": 1
-          },
-          "sourceSummary": "카카오 1회"
-        },
-        {
-          "number": "031-591-6677",
           "score": 63,
           "source": "카카오",
           "keyword": "로제카운티 전화번호",
@@ -7031,6 +6998,38 @@
     },
     {
       "kaptCode": "",
+      "name": "호평마을신명스카이뷰하트아파트",
+      "aliases": [
+        {
+          "name": "호평마을신명스카이뷰하트아파트",
+          "source": "카카오"
+        }
+      ],
+      "type": "아파트",
+      "city": "남양주시",
+      "sido": "경기도",
+      "district": "",
+      "dong": "호평동",
+      "address": "경기 남양주시 늘을2로 90-36\n경기 남양주시 호평동 615",
+      "roadAddress": "경기 남양주시 늘을2로 90-36",
+      "jibunAddress": "경기 남양주시 호평동 615",
+      "phone": "",
+      "phones": [],
+      "phoneCandidates": [],
+      "households": "",
+      "source": "카카오 장소검색",
+      "verifiedAt": "카카오 장소검색",
+      "detailUpdatedAt": 0,
+      "listUpdatedAt": 0,
+      "phoneStatus": "UNKNOWN",
+      "reportCount": 0,
+      "confidenceScore": 0,
+      "lastReportedAt": 0,
+      "addressQuality": "ROAD_AND_JIBUN",
+      "sharedKey": "경기도_남양주시_호평마을신명스카이뷰하트"
+    },
+    {
+      "kaptCode": "",
       "name": "호평마을아이파크아파트",
       "aliases": [
         {
@@ -7237,38 +7236,6 @@
     },
     {
       "kaptCode": "",
-      "name": "호평임광그대가아파트",
-      "aliases": [
-        {
-          "name": "호평임광그대가아파트",
-          "source": "카카오"
-        }
-      ],
-      "type": "아파트",
-      "city": "남양주시",
-      "sido": "경기도",
-      "district": "",
-      "dong": "호평동",
-      "address": "경기 남양주시 천마산로14번길 10\n경기 남양주시 호평동 723",
-      "roadAddress": "경기 남양주시 천마산로14번길 10",
-      "jibunAddress": "경기 남양주시 호평동 723",
-      "phone": "",
-      "phones": [],
-      "phoneCandidates": [],
-      "households": "",
-      "source": "카카오 장소검색",
-      "verifiedAt": "카카오 장소검색",
-      "detailUpdatedAt": 0,
-      "listUpdatedAt": 0,
-      "phoneStatus": "UNKNOWN",
-      "reportCount": 0,
-      "confidenceScore": 0,
-      "lastReportedAt": 0,
-      "addressQuality": "ROAD_AND_JIBUN",
-      "sharedKey": "경기도_남양주시_호평임광그대가"
-    },
-    {
-      "kaptCode": "",
       "name": "호평파라곤아파트",
       "aliases": [
         {
@@ -7423,25 +7390,11 @@
       "phone": "031-592-2347",
       "phones": [
         "031-592-2347",
-        "02-2688-6470",
         "02-501-5071"
       ],
       "phoneCandidates": [
         {
           "number": "031-592-2347",
-          "score": 81,
-          "source": "카카오",
-          "keyword": "금남멤버스텔오피스텔 전화번호, 금남멤버스텔 전화번호",
-          "sourceCounts": {
-            "카카오": 2
-          },
-          "sourceDetails": {
-            "카카오 주소일치 전화번호 보강": 2
-          },
-          "sourceSummary": "카카오 2회"
-        },
-        {
-          "number": "02-2688-6470",
           "score": 79,
           "source": "카카오",
           "keyword": "금남멤버스텔오피스텔 전화번호, 금남멤버스텔 전화번호",
@@ -7474,7 +7427,7 @@
       "listUpdatedAt": 0,
       "phoneStatus": "CANDIDATE",
       "reportCount": 0,
-      "confidenceScore": 81,
+      "confidenceScore": 79,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "경기도_남양주시_금남멤버스텔"
@@ -7558,97 +7511,6 @@
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "경기도_남양주시_남양주두산위브트레지움"
-    },
-    {
-      "kaptCode": "",
-      "name": "남양주라온프라이빗5단지아파트",
-      "aliases": [
-        {
-          "name": "남양주라온프라이빗5단지아파트",
-          "source": "카카오"
-        }
-      ],
-      "type": "아파트",
-      "city": "남양주시",
-      "sido": "경기도",
-      "district": "",
-      "dong": "화도읍",
-      "address": "경기 남양주시 화도읍 경춘보학1길 8\n경기 남양주시 화도읍 녹촌리 567",
-      "roadAddress": "경기 남양주시 화도읍 경춘보학1길 8",
-      "jibunAddress": "경기 남양주시 화도읍 녹촌리 567",
-      "phone": "031-523-2785",
-      "phones": [
-        "031-523-2785",
-        "031-593-1024",
-        "031-523-2715",
-        "031-523-2767"
-      ],
-      "phoneCandidates": [
-        {
-          "number": "031-523-2785",
-          "score": 100,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        },
-        {
-          "number": "031-593-1024",
-          "score": 100,
-          "source": "카카오",
-          "keyword": "남양주라온프라이빗5단지아파트 전화번호, 남양주라온프라이빗5단지 전화번호, existing",
-          "sourceCounts": {
-            "카카오": 3
-          },
-          "sourceDetails": {
-            "카카오 주소일치 전화번호 보강": 2,
-            "카카오 장소검색": 1
-          },
-          "sourceSummary": "카카오 3회"
-        },
-        {
-          "number": "031-523-2715",
-          "score": 97,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        },
-        {
-          "number": "031-523-2767",
-          "score": 97,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        }
-      ],
-      "households": "",
-      "source": "카카오 장소검색",
-      "verifiedAt": "카카오 장소검색",
-      "detailUpdatedAt": 0,
-      "listUpdatedAt": 0,
-      "phoneStatus": "CONFIRMED",
-      "reportCount": 0,
-      "confidenceScore": 100,
-      "lastReportedAt": 0,
-      "addressQuality": "ROAD_AND_JIBUN",
-      "sharedKey": "경기도_남양주시_남양주라온프라이빗5"
     },
     {
       "kaptCode": "",
@@ -8065,25 +7927,11 @@
       "phones": [
         "031-595-9182",
         "031-559-7935",
-        "031-511-6000",
-        "070-8261-7627"
+        "031-511-6000"
       ],
       "phoneCandidates": [
         {
           "number": "031-595-9182",
-          "score": 83,
-          "source": "카카오",
-          "keyword": "마석대림아파트 전화번호, 마석대림 전화번호",
-          "sourceCounts": {
-            "카카오": 2
-          },
-          "sourceDetails": {
-            "카카오 주소일치 전화번호 보강": 2
-          },
-          "sourceSummary": "카카오 2회"
-        },
-        {
-          "number": "031-559-7935",
           "score": 81,
           "source": "카카오",
           "keyword": "마석대림아파트 전화번호, 마석대림 전화번호",
@@ -8096,7 +7944,7 @@
           "sourceSummary": "카카오 2회"
         },
         {
-          "number": "031-511-6000",
+          "number": "031-559-7935",
           "score": 79,
           "source": "카카오",
           "keyword": "마석대림아파트 전화번호, 마석대림 전화번호",
@@ -8109,7 +7957,7 @@
           "sourceSummary": "카카오 2회"
         },
         {
-          "number": "070-8261-7627",
+          "number": "031-511-6000",
           "score": 77,
           "source": "카카오",
           "keyword": "마석대림아파트 전화번호, 마석대림 전화번호",
@@ -8129,7 +7977,7 @@
       "listUpdatedAt": 0,
       "phoneStatus": "CANDIDATE",
       "reportCount": 0,
-      "confidenceScore": 83,
+      "confidenceScore": 81,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "경기도_남양주시_마석대림"
