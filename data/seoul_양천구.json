@@ -1,6 +1,6 @@
 {
-  "version": 1796598682,
-  "updatedAt": "2026-12-06 23:11:22",
+  "version": 1796987617,
+  "updatedAt": "2026-12-11 11:13:37",
   "sido": "서울특별시",
   "sigungu": "양천구",
   "count": 68,
@@ -414,11 +414,25 @@
       "address": "서울 양천구 목동남로4길 81\n서울 양천구 신정동 1295-4",
       "roadAddress": "서울 양천구 목동남로4길 81",
       "jibunAddress": "서울 양천구 신정동 1295-4",
-      "phone": "02-6093-9899",
+      "phone": "02-2651-5085",
       "phones": [
+        "02-2651-5085",
         "02-6093-9899"
       ],
       "phoneCandidates": [
+        {
+          "number": "02-2651-5085",
+          "score": 100,
+          "source": "카카오",
+          "keyword": "서울 양천구 목동남로4길 81 관리사무소, 서울 양천구 목동남로4길 81 관리실, 서울 양천구 신정동 1295-4 관리사무소, 서울 양천구 신정동 1295-4 관리실",
+          "sourceCounts": {
+            "카카오": 4
+          },
+          "sourceDetails": {
+            "카카오 주소일치 전화번호 보강": 4
+          },
+          "sourceSummary": "카카오 4회"
+        },
         {
           "number": "02-6093-9899",
           "score": 77,
@@ -438,9 +452,9 @@
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "CANDIDATE",
+      "phoneStatus": "CONFIRMED",
       "reportCount": 0,
-      "confidenceScore": 77,
+      "confidenceScore": 100,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "서울특별시_양천구_목동삼성래미안2차"
@@ -497,8 +511,6 @@
       "phone": "02-2648-3110",
       "phones": [
         "02-2648-3110",
-        "02-2646-2367",
-        "02-2649-2288",
         "02-2654-5757",
         "02-2653-4623"
       ],
@@ -506,48 +518,19 @@
         {
           "number": "02-2648-3110",
           "score": 100,
-          "source": "카카오, 네이버부동산",
+          "source": "카카오",
           "keyword": "서울 양천구 목동 901 관리사무소, 서울 양천구 목동 901 관리실, 서울 양천구 목동서로 38 관리사무소, 서울 양천구 목동서로 38 관리실, 양천구 목동신시가지1단지 관리사무소, 양천구 양천구 목동신시가지1단지 관리사무소, 양천구 목동신시가지1단지 관리실, 목동신시가지1단지아파트 관리사무소, 목동신시가지1단지아파트 ",
           "sourceCounts": {
-            "카카오": 17,
-            "네이버부동산": 1
+            "카카오": 16
           },
           "sourceDetails": {
-            "카카오 주소일치 전화번호 보강": 16,
-            "카카오 장소검색": 1,
-            "네이버부동산 관리사무소": 1
+            "카카오 주소일치 전화번호 보강": 16
           },
-          "sourceSummary": "네이버부동산 1회 · 카카오 17회"
-        },
-        {
-          "number": "02-2646-2367",
-          "score": 97,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        },
-        {
-          "number": "02-2649-2288",
-          "score": 97,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
+          "sourceSummary": "카카오 16회"
         },
         {
           "number": "02-2654-5757",
-          "score": 91,
+          "score": 81,
           "source": "카카오",
           "keyword": "목동신시가지1단지아파트 전화번호, 목동신시가지1단지 전화번호",
           "sourceCounts": {
@@ -560,7 +543,7 @@
         },
         {
           "number": "02-2653-4623",
-          "score": 89,
+          "score": 79,
           "source": "카카오",
           "keyword": "목동신시가지1단지아파트 전화번호, 목동신시가지1단지 전화번호",
           "sourceCounts": {
@@ -778,34 +761,17 @@
       "address": "서울 양천구 목동서로 377\n서울 양천구 신정동 323-9",
       "roadAddress": "서울 양천구 목동서로 377",
       "jibunAddress": "서울 양천구 신정동 323-9",
-      "phone": "02-2648-9937",
-      "phones": [
-        "02-2648-9937"
-      ],
-      "phoneCandidates": [
-        {
-          "number": "02-2648-9937",
-          "score": 100,
-          "source": "카카오",
-          "keyword": "양천구 오피스텔, existing, 목동이스타빌오피스텔 전화번호, 목동이스타빌 전화번호",
-          "sourceCounts": {
-            "카카오": 4
-          },
-          "sourceDetails": {
-            "카카오 장소검색": 2,
-            "카카오 주소일치 전화번호 보강": 2
-          },
-          "sourceSummary": "카카오 4회"
-        }
-      ],
+      "phone": "",
+      "phones": [],
+      "phoneCandidates": [],
       "households": "",
       "source": "카카오 장소검색",
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "CONFIRMED",
+      "phoneStatus": "UNKNOWN",
       "reportCount": 0,
-      "confidenceScore": 100,
+      "confidenceScore": 0,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "서울특별시_양천구_목동이스타빌"
@@ -1003,17 +969,33 @@
       "address": "서울 양천구 목동중앙로 57\n서울 양천구 목동 772-7",
       "roadAddress": "서울 양천구 목동중앙로 57",
       "jibunAddress": "서울 양천구 목동 772-7",
-      "phone": "",
-      "phones": [],
-      "phoneCandidates": [],
+      "phone": "031-821-0823",
+      "phones": [
+        "031-821-0823"
+      ],
+      "phoneCandidates": [
+        {
+          "number": "031-821-0823",
+          "score": 100,
+          "source": "카카오",
+          "keyword": "신동아파밀리에아파트 관리사무소, 신동아파밀리에아파트 관리실, 신동아파밀리에 관리사무소, 신동아파밀리에 관리실, 신동아파밀리에아파트 관리단, 신동아파밀리에 관리단",
+          "sourceCounts": {
+            "카카오": 6
+          },
+          "sourceDetails": {
+            "카카오 주소일치 전화번호 보강": 6
+          },
+          "sourceSummary": "카카오 6회"
+        }
+      ],
       "households": "",
       "source": "카카오 장소검색",
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "UNKNOWN",
+      "phoneStatus": "CONFIRMED",
       "reportCount": 0,
-      "confidenceScore": 0,
+      "confidenceScore": 100,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "서울특별시_양천구_신동아파밀리에"
@@ -1035,17 +1017,33 @@
       "address": "서울 양천구 등촌로 132\n서울 양천구 목동 713-1",
       "roadAddress": "서울 양천구 등촌로 132",
       "jibunAddress": "서울 양천구 목동 713-1",
-      "phone": "",
-      "phones": [],
-      "phoneCandidates": [],
+      "phone": "03-7155-0698",
+      "phones": [
+        "03-7155-0698"
+      ],
+      "phoneCandidates": [
+        {
+          "number": "03-7155-0698",
+          "score": 63,
+          "source": "카카오",
+          "keyword": "신영베르디움 전화번호",
+          "sourceCounts": {
+            "카카오": 1
+          },
+          "sourceDetails": {
+            "카카오 주소일치 전화번호 보강": 1
+          },
+          "sourceSummary": "카카오 1회"
+        }
+      ],
       "households": "",
       "source": "카카오 장소검색",
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "UNKNOWN",
+      "phoneStatus": "CANDIDATE",
       "reportCount": 0,
-      "confidenceScore": 0,
+      "confidenceScore": 63,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "서울특별시_양천구_신영베르디움"
@@ -1115,34 +1113,17 @@
       "address": "서울 양천구 목동서로 295\n서울 양천구 신정동 319",
       "roadAddress": "서울 양천구 목동서로 295",
       "jibunAddress": "서울 양천구 신정동 319",
-      "phone": "02-2646-6511",
-      "phones": [
-        "02-2646-6511"
-      ],
-      "phoneCandidates": [
-        {
-          "number": "02-2646-6511",
-          "score": 100,
-          "source": "카카오",
-          "keyword": "양천구 오피스텔 관리사무소, existing, 서울 양천구 목동서로 295 관리사무소, 서울 양천구 목동서로 295 관리실, 서울 양천구 신정동 319 관리사무소, 서울 양천구 신정동 319 관리실, 목동 우림필유 관리사무소, 양천구 우림필유 관리사무소, 양천구 양천구 우림필유 관리사무소, 양천구 우림필유 관리실, 우림필",
-          "sourceCounts": {
-            "카카오": 12
-          },
-          "sourceDetails": {
-            "카카오 장소검색": 2,
-            "카카오 주소일치 전화번호 보강": 10
-          },
-          "sourceSummary": "카카오 12회"
-        }
-      ],
+      "phone": "",
+      "phones": [],
+      "phoneCandidates": [],
       "households": "",
       "source": "카카오 장소검색",
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "CONFIRMED",
+      "phoneStatus": "UNKNOWN",
       "reportCount": 0,
-      "confidenceScore": 100,
+      "confidenceScore": 0,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "서울특별시_양천구_우림필유"
@@ -1166,50 +1147,21 @@
       "jibunAddress": "서울 양천구 신정동 318-17",
       "phone": "02-2645-3933",
       "phones": [
-        "02-2645-3933",
-        "022-649-9393",
-        "02-2654-8255"
+        "02-2645-3933"
       ],
       "phoneCandidates": [
         {
           "number": "02-2645-3933",
-          "score": 100,
+          "score": 77,
           "source": "카카오",
-          "keyword": "제이월드빌오피스텔 전화번호, 제이월드빌 전화번호, existing",
+          "keyword": "제이월드빌오피스텔 전화번호, 제이월드빌 전화번호",
           "sourceCounts": {
-            "카카오": 3
+            "카카오": 2
           },
           "sourceDetails": {
-            "카카오 주소일치 전화번호 보강": 2,
-            "카카오 장소검색": 1
+            "카카오 주소일치 전화번호 보강": 2
           },
-          "sourceSummary": "카카오 3회"
-        },
-        {
-          "number": "022-649-9393",
-          "score": 42,
-          "source": "네이버",
-          "keyword": "서울 양천구 목동서로 291 관리사무소",
-          "sourceCounts": {
-            "네이버": 1
-          },
-          "sourceDetails": {
-            "네이버 웹검색": 1
-          },
-          "sourceSummary": "네이버 1회"
-        },
-        {
-          "number": "02-2654-8255",
-          "score": 42,
-          "source": "네이버",
-          "keyword": "서울 양천구 목동서로 291 관리실",
-          "sourceCounts": {
-            "네이버": 1
-          },
-          "sourceDetails": {
-            "네이버 블로그검색": 1
-          },
-          "sourceSummary": "네이버 1회"
+          "sourceSummary": "카카오 2회"
         }
       ],
       "households": "",
@@ -1217,9 +1169,9 @@
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "CONFIRMED",
+      "phoneStatus": "CANDIDATE",
       "reportCount": 0,
-      "confidenceScore": 100,
+      "confidenceScore": 77,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "서울특별시_양천구_제이월드빌"
@@ -1598,73 +1550,30 @@
       "address": "서울 양천구 목동동로 10\n서울 양천구 신정동 325",
       "roadAddress": "서울 양천구 목동동로 10",
       "jibunAddress": "서울 양천구 신정동 325",
-      "phone": "02-6734-9993",
+      "phone": "02-5552-7441",
       "phones": [
-        "02-6734-9993",
         "02-5552-7441",
-        "02-2648-4428",
-        "02-2649-2288",
         "010-4154-2951",
         "02-2653-3815",
         "010-3498-8569"
       ],
       "phoneCandidates": [
         {
-          "number": "02-6734-9993",
-          "score": 100,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        },
-        {
           "number": "02-5552-7441",
-          "score": 100,
+          "score": 83,
           "source": "카카오",
-          "keyword": "목동신시가지11단지아파트 전화번호, 목동신시가지11단지 전화번호, existing",
+          "keyword": "목동신시가지11단지아파트 전화번호, 목동신시가지11단지 전화번호",
           "sourceCounts": {
-            "카카오": 3
+            "카카오": 2
           },
           "sourceDetails": {
-            "카카오 주소일치 전화번호 보강": 2,
-            "카카오 장소검색": 1
+            "카카오 주소일치 전화번호 보강": 2
           },
-          "sourceSummary": "카카오 3회"
-        },
-        {
-          "number": "02-2648-4428",
-          "score": 97,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        },
-        {
-          "number": "02-2649-2288",
-          "score": 97,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
+          "sourceSummary": "카카오 2회"
         },
         {
           "number": "010-4154-2951",
-          "score": 91,
+          "score": 81,
           "source": "카카오",
           "keyword": "목동신시가지11단지아파트 전화번호, 목동신시가지11단지 전화번호",
           "sourceCounts": {
@@ -1677,7 +1586,7 @@
         },
         {
           "number": "02-2653-3815",
-          "score": 89,
+          "score": 79,
           "source": "카카오",
           "keyword": "목동신시가지11단지아파트 전화번호, 목동신시가지11단지 전화번호",
           "sourceCounts": {
@@ -1690,7 +1599,7 @@
         },
         {
           "number": "010-3498-8569",
-          "score": 87,
+          "score": 77,
           "source": "카카오",
           "keyword": "목동신시가지11단지아파트 전화번호, 목동신시가지11단지 전화번호",
           "sourceCounts": {
@@ -1707,9 +1616,9 @@
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "CONFIRMED",
+      "phoneStatus": "CANDIDATE",
       "reportCount": 0,
-      "confidenceScore": 100,
+      "confidenceScore": 83,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "서울특별시_양천구_목동신시가지11"
@@ -1946,7 +1855,6 @@
       "phone": "02-2651-3890",
       "phones": [
         "02-2651-3890",
-        "02-2649-8100",
         "02-2062-0023"
       ],
       "phoneCandidates": [
@@ -1962,19 +1870,6 @@
             "카카오 주소일치 전화번호 보강": 15
           },
           "sourceSummary": "카카오 15회"
-        },
-        {
-          "number": "02-2649-8100",
-          "score": 81,
-          "source": "카카오",
-          "keyword": "신정아이파크아파트 전화번호, 신정아이파크 전화번호",
-          "sourceCounts": {
-            "카카오": 2
-          },
-          "sourceDetails": {
-            "카카오 주소일치 전화번호 보강": 2
-          },
-          "sourceSummary": "카카오 2회"
         },
         {
           "number": "02-2062-0023",
@@ -2019,33 +1914,17 @@
       "address": "서울 양천구 목동동로 293\n서울 양천구 목동 917-9",
       "roadAddress": "서울 양천구 목동동로 293",
       "jibunAddress": "서울 양천구 목동 917-9",
-      "phone": "02-2168-2001",
-      "phones": [
-        "02-2168-2001"
-      ],
-      "phoneCandidates": [
-        {
-          "number": "02-2168-2001",
-          "score": 100,
-          "source": "카카오",
-          "keyword": "서울 양천구 목동동로 293 관리사무소, 서울 양천구 목동동로 293 관리실, 서울 양천구 목동 917-9 관리사무소, 서울 양천구 목동 917-9 관리실, 양천구 현대41타워 관리사무소, 양천구 양천구 현대41타워 관리사무소, 양천구 현대41타워 관리실",
-          "sourceCounts": {
-            "카카오": 7
-          },
-          "sourceDetails": {
-            "카카오 주소일치 전화번호 보강": 7
-          },
-          "sourceSummary": "카카오 7회"
-        }
-      ],
+      "phone": "",
+      "phones": [],
+      "phoneCandidates": [],
       "households": "",
       "source": "카카오 장소검색",
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "CONFIRMED",
+      "phoneStatus": "UNKNOWN",
       "reportCount": 0,
-      "confidenceScore": 100,
+      "confidenceScore": 0,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "서울특별시_양천구_현대41타워"
@@ -2067,34 +1946,17 @@
       "address": "서울 양천구 목동동로 233-1\n서울 양천구 목동 923-14",
       "roadAddress": "서울 양천구 목동동로 233-1",
       "jibunAddress": "서울 양천구 목동 923-14",
-      "phone": "02-2647-4522",
-      "phones": [
-        "02-2647-4522"
-      ],
-      "phoneCandidates": [
-        {
-          "number": "02-2647-4522",
-          "score": 100,
-          "source": "카카오",
-          "keyword": "양천구 오피스텔, existing, 현대드림타워오피스텔 전화번호, 현대드림타워 전화번호",
-          "sourceCounts": {
-            "카카오": 4
-          },
-          "sourceDetails": {
-            "카카오 장소검색": 2,
-            "카카오 주소일치 전화번호 보강": 2
-          },
-          "sourceSummary": "카카오 4회"
-        }
-      ],
+      "phone": "",
+      "phones": [],
+      "phoneCandidates": [],
       "households": "",
       "source": "카카오 장소검색",
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "CONFIRMED",
+      "phoneStatus": "UNKNOWN",
       "reportCount": 0,
-      "confidenceScore": 100,
+      "confidenceScore": 0,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "서울특별시_양천구_현대드림타워"
@@ -2382,17 +2244,33 @@
       "address": "서울 양천구 화곡로 25\n서울 양천구 신월동 36-1",
       "roadAddress": "서울 양천구 화곡로 25",
       "jibunAddress": "서울 양천구 신월동 36-1",
-      "phone": "",
-      "phones": [],
-      "phoneCandidates": [],
+      "phone": "031-821-0823",
+      "phones": [
+        "031-821-0823"
+      ],
+      "phoneCandidates": [
+        {
+          "number": "031-821-0823",
+          "score": 100,
+          "source": "카카오",
+          "keyword": "신동아파밀리에아파트 관리사무소, 신동아파밀리에아파트 관리실, 신동아파밀리에 관리사무소, 신동아파밀리에 관리실, 신동아파밀리에아파트 관리단, 신동아파밀리에 관리단",
+          "sourceCounts": {
+            "카카오": 6
+          },
+          "sourceDetails": {
+            "카카오 주소일치 전화번호 보강": 6
+          },
+          "sourceSummary": "카카오 6회"
+        }
+      ],
       "households": "",
       "source": "카카오 장소검색",
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "UNKNOWN",
+      "phoneStatus": "CONFIRMED",
       "reportCount": 0,
-      "confidenceScore": 0,
+      "confidenceScore": 100,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "서울특별시_양천구_신동아파밀리에"
@@ -2414,17 +2292,33 @@
       "address": "서울 양천구 화곡로3길 33\n서울 양천구 신월동 1-37",
       "roadAddress": "서울 양천구 화곡로3길 33",
       "jibunAddress": "서울 양천구 신월동 1-37",
-      "phone": "",
-      "phones": [],
-      "phoneCandidates": [],
+      "phone": "031-821-0823",
+      "phones": [
+        "031-821-0823"
+      ],
+      "phoneCandidates": [
+        {
+          "number": "031-821-0823",
+          "score": 100,
+          "source": "카카오",
+          "keyword": "신동아파밀리에아파트 관리사무소, 신동아파밀리에아파트 관리실, 신동아파밀리에 관리사무소, 신동아파밀리에 관리실, 신동아파밀리에아파트 관리단, 신동아파밀리에 관리단",
+          "sourceCounts": {
+            "카카오": 6
+          },
+          "sourceDetails": {
+            "카카오 주소일치 전화번호 보강": 6
+          },
+          "sourceSummary": "카카오 6회"
+        }
+      ],
       "households": "",
       "source": "카카오 장소검색",
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "UNKNOWN",
+      "phoneStatus": "CONFIRMED",
       "reportCount": 0,
-      "confidenceScore": 0,
+      "confidenceScore": 100,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "서울특별시_양천구_신동아파밀리에"
@@ -2446,9 +2340,8 @@
       "address": "서울 양천구 월정로 101\n서울 양천구 신월동 235-7",
       "roadAddress": "서울 양천구 월정로 101",
       "jibunAddress": "서울 양천구 신월동 235-7",
-      "phone": "02-2607-8948",
+      "phone": "02-2608-9989",
       "phones": [
-        "02-2607-8948",
         "02-2608-9989",
         "02-2699-3773",
         "02-6012-9061",
@@ -2457,19 +2350,6 @@
         "02-2608-5111"
       ],
       "phoneCandidates": [
-        {
-          "number": "02-2607-8948",
-          "score": 89,
-          "source": "카카오",
-          "keyword": "신목동샤르망오피스텔 전화번호, 신목동샤르망 전화번호",
-          "sourceCounts": {
-            "카카오": 2
-          },
-          "sourceDetails": {
-            "카카오 주소일치 전화번호 보강": 2
-          },
-          "sourceSummary": "카카오 2회"
-        },
         {
           "number": "02-2608-9989",
           "score": 87,
@@ -2556,7 +2436,7 @@
       "listUpdatedAt": 0,
       "phoneStatus": "CONFIRMED",
       "reportCount": 0,
-      "confidenceScore": 89,
+      "confidenceScore": 87,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "서울특별시_양천구_신목동샤르망"
@@ -2769,7 +2649,6 @@
       "phones": [
         "02-2065-3049",
         "02-2690-3393",
-        "02-2602-7114",
         "02-2698-8945",
         "02-2039-9940",
         "010-6220-0327",
@@ -2779,19 +2658,6 @@
       "phoneCandidates": [
         {
           "number": "02-2065-3049",
-          "score": 91,
-          "source": "카카오",
-          "keyword": "신정뉴타운롯데캐슬아파트 전화번호, 신정뉴타운롯데캐슬 전화번호",
-          "sourceCounts": {
-            "카카오": 2
-          },
-          "sourceDetails": {
-            "카카오 주소일치 전화번호 보강": 2
-          },
-          "sourceSummary": "카카오 2회"
-        },
-        {
-          "number": "02-2690-3393",
           "score": 89,
           "source": "카카오",
           "keyword": "신정뉴타운롯데캐슬아파트 전화번호, 신정뉴타운롯데캐슬 전화번호",
@@ -2804,7 +2670,7 @@
           "sourceSummary": "카카오 2회"
         },
         {
-          "number": "02-2602-7114",
+          "number": "02-2690-3393",
           "score": 87,
           "source": "카카오",
           "keyword": "신정뉴타운롯데캐슬아파트 전화번호, 신정뉴타운롯데캐슬 전화번호",
@@ -2889,7 +2755,7 @@
       "listUpdatedAt": 0,
       "phoneStatus": "CONFIRMED",
       "reportCount": 0,
-      "confidenceScore": 91,
+      "confidenceScore": 89,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "서울특별시_양천구_신정뉴타운롯데캐슬"
@@ -2943,33 +2809,17 @@
       "address": "서울 양천구 오목로5길 20\n서울 양천구 신월동 1057-1",
       "roadAddress": "서울 양천구 오목로5길 20",
       "jibunAddress": "서울 양천구 신월동 1057-1",
-      "phone": "02-2065-2765",
-      "phones": [
-        "02-2065-2765"
-      ],
-      "phoneCandidates": [
-        {
-          "number": "02-2065-2765",
-          "score": 77,
-          "source": "카카오",
-          "keyword": "양천롯데캐슬2단지아파트 전화번호, 양천롯데캐슬2단지 전화번호",
-          "sourceCounts": {
-            "카카오": 2
-          },
-          "sourceDetails": {
-            "카카오 주소일치 전화번호 보강": 2
-          },
-          "sourceSummary": "카카오 2회"
-        }
-      ],
+      "phone": "",
+      "phones": [],
+      "phoneCandidates": [],
       "households": "",
       "source": "카카오 장소검색",
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "CANDIDATE",
+      "phoneStatus": "UNKNOWN",
       "reportCount": 0,
-      "confidenceScore": 77,
+      "confidenceScore": 0,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "서울특별시_양천구_양천롯데캐슬2"
@@ -2991,27 +2841,12 @@
       "address": "서울 양천구 신정로11길 63\n서울 양천구 신정동 1283",
       "roadAddress": "서울 양천구 신정로11길 63",
       "jibunAddress": "서울 양천구 신정동 1283",
-      "phone": "02-2681-1570",
+      "phone": "052-254-0175",
       "phones": [
-        "02-2681-1570",
         "052-254-0175",
         "031-592-6824"
       ],
       "phoneCandidates": [
-        {
-          "number": "02-2681-1570",
-          "score": 100,
-          "source": "카카오",
-          "keyword": "양천구 데시앙, existing, 데시앙어린이집 전화번호",
-          "sourceCounts": {
-            "카카오": 3
-          },
-          "sourceDetails": {
-            "카카오 장소검색": 2,
-            "카카오 주소일치 전화번호 보강": 1
-          },
-          "sourceSummary": "카카오 3회"
-        },
         {
           "number": "052-254-0175",
           "score": 63,
@@ -3044,9 +2879,9 @@
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "CONFIRMED",
+      "phoneStatus": "CANDIDATE",
       "reportCount": 0,
-      "confidenceScore": 100,
+      "confidenceScore": 63,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "서울특별시_양천구_데시앙어린이집"
@@ -3249,25 +3084,11 @@
       "phones": [
         "02-2642-0888",
         "02-2642-8854",
-        "02-2649-0501",
         "02-2647-2714"
       ],
       "phoneCandidates": [
         {
           "number": "02-2642-0888",
-          "score": 83,
-          "source": "카카오",
-          "keyword": "목동힐스테이트아파트 전화번호, 목동힐스테이트 전화번호",
-          "sourceCounts": {
-            "카카오": 2
-          },
-          "sourceDetails": {
-            "카카오 주소일치 전화번호 보강": 2
-          },
-          "sourceSummary": "카카오 2회"
-        },
-        {
-          "number": "02-2642-8854",
           "score": 81,
           "source": "카카오",
           "keyword": "목동힐스테이트아파트 전화번호, 목동힐스테이트 전화번호",
@@ -3280,7 +3101,7 @@
           "sourceSummary": "카카오 2회"
         },
         {
-          "number": "02-2649-0501",
+          "number": "02-2642-8854",
           "score": 79,
           "source": "카카오",
           "keyword": "목동힐스테이트아파트 전화번호, 목동힐스테이트 전화번호",
@@ -3313,7 +3134,7 @@
       "listUpdatedAt": 0,
       "phoneStatus": "CANDIDATE",
       "reportCount": 0,
-      "confidenceScore": 83,
+      "confidenceScore": 81,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "서울특별시_양천구_목동힐스테이트"

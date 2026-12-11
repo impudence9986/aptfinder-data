@@ -1,6 +1,6 @@
 {
-  "version": 1796598819,
-  "updatedAt": "2026-12-06 23:13:39",
+  "version": 1796989186,
+  "updatedAt": "2026-12-11 11:39:46",
   "sido": "서울특별시",
   "sigungu": "중랑구",
   "count": 53,
@@ -357,34 +357,17 @@
       "address": "서울 중랑구 면목로37길 58\n서울 중랑구 면목동 1510",
       "roadAddress": "서울 중랑구 면목로37길 58",
       "jibunAddress": "서울 중랑구 면목동 1510",
-      "phone": "02-433-3277",
-      "phones": [
-        "02-433-3277"
-      ],
-      "phoneCandidates": [
-        {
-          "number": "02-433-3277",
-          "score": 100,
-          "source": "카카오",
-          "keyword": "중랑구 아파트 관리사무소, existing, 서울 중랑구 면목동 1510 관리사무소, 서울 중랑구 면목동 1510 관리실, 서울 중랑구 면목로37길 58 관리사무소, 서울 중랑구 면목로37길 58 관리실, 면목동 두산 202동 관리사무소, 중랑구 두산 202동 관리사무소, 중랑구 중랑구 두산 202동 관리사무소, 중랑구 ",
-          "sourceCounts": {
-            "카카오": 12
-          },
-          "sourceDetails": {
-            "카카오 장소검색": 2,
-            "카카오 주소일치 전화번호 보강": 10
-          },
-          "sourceSummary": "카카오 12회"
-        }
-      ],
+      "phone": "",
+      "phones": [],
+      "phoneCandidates": [],
       "households": "",
       "source": "카카오 장소검색",
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "CONFIRMED",
+      "phoneStatus": "UNKNOWN",
       "reportCount": 0,
-      "confidenceScore": 100,
+      "confidenceScore": 0,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "서울특별시_중랑구_두산202동"
@@ -663,17 +646,47 @@
       "address": "서울 중랑구 용마산로94길 30-3\n서울 중랑구 면목동 5-14",
       "roadAddress": "서울 중랑구 용마산로94길 30-3",
       "jibunAddress": "서울 중랑구 면목동 5-14",
-      "phone": "",
-      "phones": [],
-      "phoneCandidates": [],
+      "phone": "064-784-4242",
+      "phones": [
+        "064-784-4242",
+        "052-287-5930"
+      ],
+      "phoneCandidates": [
+        {
+          "number": "064-784-4242",
+          "score": 63,
+          "source": "카카오",
+          "keyword": "풍경채 전화번호",
+          "sourceCounts": {
+            "카카오": 1
+          },
+          "sourceDetails": {
+            "카카오 주소일치 전화번호 보강": 1
+          },
+          "sourceSummary": "카카오 1회"
+        },
+        {
+          "number": "052-287-5930",
+          "score": 63,
+          "source": "카카오",
+          "keyword": "풍경채 전화번호",
+          "sourceCounts": {
+            "카카오": 1
+          },
+          "sourceDetails": {
+            "카카오 주소일치 전화번호 보강": 1
+          },
+          "sourceSummary": "카카오 1회"
+        }
+      ],
       "households": "",
       "source": "카카오 장소검색",
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "UNKNOWN",
+      "phoneStatus": "CANDIDATE",
       "reportCount": 0,
-      "confidenceScore": 0,
+      "confidenceScore": 63,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "서울특별시_중랑구_풍경채"
@@ -761,25 +774,11 @@
       "jibunAddress": "서울 중랑구 묵동 396",
       "phone": "02-979-7802",
       "phones": [
-        "02-979-7802",
-        "02-1833-4903"
+        "02-979-7802"
       ],
       "phoneCandidates": [
         {
           "number": "02-979-7802",
-          "score": 79,
-          "source": "카카오",
-          "keyword": "e편한세상화랑대아파트 전화번호, e편한세상화랑대 전화번호",
-          "sourceCounts": {
-            "카카오": 2
-          },
-          "sourceDetails": {
-            "카카오 주소일치 전화번호 보강": 2
-          },
-          "sourceSummary": "카카오 2회"
-        },
-        {
-          "number": "02-1833-4903",
           "score": 77,
           "source": "카카오",
           "keyword": "e편한세상화랑대아파트 전화번호, e편한세상화랑대 전화번호",
@@ -799,7 +798,7 @@
       "listUpdatedAt": 0,
       "phoneStatus": "CANDIDATE",
       "reportCount": 0,
-      "confidenceScore": 79,
+      "confidenceScore": 77,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "서울특별시_중랑구_e편한세상화랑대"
@@ -1813,61 +1812,17 @@
       "address": "서울 중랑구 신내역로3길 40-36\n서울 중랑구 신내동 260-4",
       "roadAddress": "서울 중랑구 신내역로3길 40-36",
       "jibunAddress": "서울 중랑구 신내동 260-4",
-      "phone": "02-496-8341",
-      "phones": [
-        "02-496-8341",
-        "02-3421-0033",
-        "02-973-5330"
-      ],
-      "phoneCandidates": [
-        {
-          "number": "02-496-8341",
-          "score": 100,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        },
-        {
-          "number": "02-3421-0033",
-          "score": 97,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        },
-        {
-          "number": "02-973-5330",
-          "score": 97,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        }
-      ],
+      "phone": "",
+      "phones": [],
+      "phoneCandidates": [],
       "households": "",
       "source": "카카오 장소검색",
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "CONFIRMED",
+      "phoneStatus": "UNKNOWN",
       "reportCount": 0,
-      "confidenceScore": 100,
+      "confidenceScore": 0,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "서울특별시_중랑구_신내데시앙플렉스"
@@ -1889,61 +1844,17 @@
       "address": "서울 중랑구 신내로 156\n서울 중랑구 신내동 316",
       "roadAddress": "서울 중랑구 신내로 156",
       "jibunAddress": "서울 중랑구 신내동 316",
-      "phone": "02-496-8343",
-      "phones": [
-        "02-496-8343",
-        "02-496-8341",
-        "02-909-9888"
-      ],
-      "phoneCandidates": [
-        {
-          "number": "02-496-8343",
-          "score": 100,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        },
-        {
-          "number": "02-496-8341",
-          "score": 97,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        },
-        {
-          "number": "02-909-9888",
-          "score": 97,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        }
-      ],
+      "phone": "",
+      "phones": [],
+      "phoneCandidates": [],
       "households": "",
       "source": "카카오 장소검색",
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "CONFIRMED",
+      "phoneStatus": "UNKNOWN",
       "reportCount": 0,
-      "confidenceScore": 100,
+      "confidenceScore": 0,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "서울특별시_중랑구_신내데시앙후문"
@@ -2274,7 +2185,6 @@
       "phone": "02-2207-0365",
       "phones": [
         "02-2207-0365",
-        "031-704-3797",
         "051-292-4015",
         "062-681-4303",
         "061-664-3344"
@@ -2284,27 +2194,14 @@
           "number": "02-2207-0365",
           "score": 100,
           "source": "카카오",
-          "keyword": "서울 중랑구 중화동 450 관리사무소, 서울 중랑구 중화동 450 관리실, 서울 중랑구 동일로 752 관리사무소, 서울 중랑구 동일로 752 관리실, 중화동 한신 관리사무소, 중랑구 한신 관리사무소, 중랑구 중랑구 한신 관리사무소, 중랑구 한신 관리실, 한신아파트 관리사무소, 한신아파트 관리실, 한신아파트 관리단, 한신 ",
+          "keyword": "서울 중랑구 중화동 450 관리사무소, 서울 중랑구 중화동 450 관리실, 서울 중랑구 동일로 752 관리사무소, 서울 중랑구 동일로 752 관리실, 중화동 한신 관리사무소, 중랑구 한신 관리사무소, 중랑구 중랑구 한신 관리사무소, 중랑구 한신 관리실",
           "sourceCounts": {
-            "카카오": 14
+            "카카오": 8
           },
           "sourceDetails": {
-            "카카오 주소일치 전화번호 보강": 14
+            "카카오 주소일치 전화번호 보강": 8
           },
-          "sourceSummary": "카카오 14회"
-        },
-        {
-          "number": "031-704-3797",
-          "score": 100,
-          "source": "카카오",
-          "keyword": "한신아파트 관리사무소, 한신아파트 관리실, 한신 관리사무소, 한신 관리실, 한신아파트 관리단, 한신 관리단",
-          "sourceCounts": {
-            "카카오": 6
-          },
-          "sourceDetails": {
-            "카카오 주소일치 전화번호 보강": 6
-          },
-          "sourceSummary": "카카오 6회"
+          "sourceSummary": "카카오 8회"
         },
         {
           "number": "051-292-4015",

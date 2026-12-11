@@ -1,9 +1,9 @@
 {
-  "version": 1796333791,
-  "updatedAt": "2026-12-03 21:36:31",
+  "version": 1796994649,
+  "updatedAt": "2026-12-11 13:10:49",
   "sido": "대구광역시",
   "sigungu": "중구",
-  "count": 49,
+  "count": 50,
   "items": [
     {
       "kaptCode": "",
@@ -24,11 +24,25 @@
       "jibunAddress": "대구 중구 종로1가 41-6",
       "phone": "02-5554-5767",
       "phones": [
-        "02-5554-5767"
+        "02-5554-5767",
+        "010-6565-2422"
       ],
       "phoneCandidates": [
         {
           "number": "02-5554-5767",
+          "score": 63,
+          "source": "카카오",
+          "keyword": "동성로스타비앤비 전화번호",
+          "sourceCounts": {
+            "카카오": 1
+          },
+          "sourceDetails": {
+            "카카오 주소일치 전화번호 보강": 1
+          },
+          "sourceSummary": "카카오 1회"
+        },
+        {
+          "number": "010-6565-2422",
           "score": 63,
           "source": "카카오",
           "keyword": "동성로스타비앤비 전화번호",
@@ -230,17 +244,47 @@
       "address": "대구 중구 교동4길 30\n대구 중구 완전동 5-65",
       "roadAddress": "대구 중구 교동4길 30",
       "jibunAddress": "대구 중구 완전동 5-65",
-      "phone": "",
-      "phones": [],
-      "phoneCandidates": [],
+      "phone": "064-784-4242",
+      "phones": [
+        "064-784-4242",
+        "052-287-5930"
+      ],
+      "phoneCandidates": [
+        {
+          "number": "064-784-4242",
+          "score": 63,
+          "source": "카카오",
+          "keyword": "풍경채 전화번호",
+          "sourceCounts": {
+            "카카오": 1
+          },
+          "sourceDetails": {
+            "카카오 주소일치 전화번호 보강": 1
+          },
+          "sourceSummary": "카카오 1회"
+        },
+        {
+          "number": "052-287-5930",
+          "score": 63,
+          "source": "카카오",
+          "keyword": "풍경채 전화번호",
+          "sourceCounts": {
+            "카카오": 1
+          },
+          "sourceDetails": {
+            "카카오 주소일치 전화번호 보강": 1
+          },
+          "sourceSummary": "카카오 1회"
+        }
+      ],
       "households": "",
       "source": "카카오 장소검색",
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "UNKNOWN",
+      "phoneStatus": "CANDIDATE",
       "reportCount": 0,
-      "confidenceScore": 0,
+      "confidenceScore": 63,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "대구광역시_중구_풍경채"
@@ -265,8 +309,7 @@
       "phone": "053-252-0344",
       "phones": [
         "053-252-0344",
-        "051-791-2872",
-        "051-553-6860"
+        "051-791-2872"
       ],
       "phoneCandidates": [
         {
@@ -285,19 +328,6 @@
         },
         {
           "number": "051-791-2872",
-          "score": 79,
-          "source": "카카오",
-          "keyword": "SK허브스카이아파트 관리사무소 전화번호, SK허브스카이 전화번호",
-          "sourceCounts": {
-            "카카오": 2
-          },
-          "sourceDetails": {
-            "카카오 주소일치 전화번호 보강": 2
-          },
-          "sourceSummary": "카카오 2회"
-        },
-        {
-          "number": "051-553-6860",
           "score": 77,
           "source": "카카오",
           "keyword": "SK허브스카이아파트 관리사무소 전화번호, SK허브스카이 전화번호",
@@ -857,26 +887,11 @@
       "address": "대구 중구 중앙대로66길 20\n대구 중구 남산동 3006",
       "roadAddress": "대구 중구 중앙대로66길 20",
       "jibunAddress": "대구 중구 남산동 3006",
-      "phone": "053-428-3390",
+      "phone": "010-5533-0359",
       "phones": [
-        "053-428-3390",
         "010-5533-0359"
       ],
       "phoneCandidates": [
-        {
-          "number": "053-428-3390",
-          "score": 100,
-          "source": "카카오",
-          "keyword": "중구 해링턴, existing, 반월당효성해링턴플레이스1차아파트 전화번호, 반월당효성해링턴플레이스1차 전화번호",
-          "sourceCounts": {
-            "카카오": 4
-          },
-          "sourceDetails": {
-            "카카오 장소검색": 2,
-            "카카오 주소일치 전화번호 보강": 2
-          },
-          "sourceSummary": "카카오 4회"
-        },
         {
           "number": "010-5533-0359",
           "score": 77,
@@ -896,9 +911,9 @@
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "CONFIRMED",
+      "phoneStatus": "CANDIDATE",
       "reportCount": 0,
-      "confidenceScore": 100,
+      "confidenceScore": 77,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "대구광역시_중구_반월당효성해링턴플레이스1차"
@@ -1917,6 +1932,38 @@
     },
     {
       "kaptCode": "",
+      "name": "삼덕청아람리슈빌아파트",
+      "aliases": [
+        {
+          "name": "삼덕청아람리슈빌아파트",
+          "source": "카카오"
+        }
+      ],
+      "type": "아파트",
+      "city": "중구",
+      "sido": "대구광역시",
+      "district": "대구",
+      "dong": "삼덕동",
+      "address": "대구 중구 달구벌대로447길 77\n대구 중구 삼덕동3가 383",
+      "roadAddress": "대구 중구 달구벌대로447길 77",
+      "jibunAddress": "대구 중구 삼덕동3가 383",
+      "phone": "",
+      "phones": [],
+      "phoneCandidates": [],
+      "households": "",
+      "source": "카카오 장소검색",
+      "verifiedAt": "카카오 장소검색",
+      "detailUpdatedAt": 0,
+      "listUpdatedAt": 0,
+      "phoneStatus": "UNKNOWN",
+      "reportCount": 0,
+      "confidenceScore": 0,
+      "lastReportedAt": 0,
+      "addressQuality": "ROAD_AND_JIBUN",
+      "sharedKey": "대구광역시_중구_삼덕청아람리슈빌"
+    },
+    {
+      "kaptCode": "",
       "name": "진석타워오피스텔",
       "aliases": [
         {
@@ -1967,25 +2014,11 @@
       "phone": "053-252-8965",
       "phones": [
         "053-252-8965",
-        "010-4163-1365",
-        "010-5645-7831"
+        "010-4163-1365"
       ],
       "phoneCandidates": [
         {
           "number": "053-252-8965",
-          "score": 81,
-          "source": "카카오",
-          "keyword": "대구역센트럴자이아파트 전화번호, 대구역센트럴자이 전화번호",
-          "sourceCounts": {
-            "카카오": 2
-          },
-          "sourceDetails": {
-            "카카오 주소일치 전화번호 보강": 2
-          },
-          "sourceSummary": "카카오 2회"
-        },
-        {
-          "number": "010-4163-1365",
           "score": 79,
           "source": "카카오",
           "keyword": "대구역센트럴자이아파트 전화번호, 대구역센트럴자이 전화번호",
@@ -1998,7 +2031,7 @@
           "sourceSummary": "카카오 2회"
         },
         {
-          "number": "010-5645-7831",
+          "number": "010-4163-1365",
           "score": 77,
           "source": "카카오",
           "keyword": "대구역센트럴자이아파트 전화번호, 대구역센트럴자이 전화번호",
@@ -2018,7 +2051,7 @@
       "listUpdatedAt": 0,
       "phoneStatus": "CANDIDATE",
       "reportCount": 0,
-      "confidenceScore": 81,
+      "confidenceScore": 79,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "대구광역시_중구_대구역센트럴자이"
