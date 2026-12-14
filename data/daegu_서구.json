@@ -1,6 +1,6 @@
 {
-  "version": 1796993930,
-  "updatedAt": "2026-12-11 12:58:50",
+  "version": 1797230401,
+  "updatedAt": "2026-12-14 06:40:01",
   "sido": "대구광역시",
   "sigungu": "서구",
   "count": 54,
@@ -511,17 +511,89 @@
       "address": "대구 서구 통학로 39\n대구 서구 내당동 11-1",
       "roadAddress": "대구 서구 통학로 39",
       "jibunAddress": "대구 서구 내당동 11-1",
-      "phone": "",
-      "phones": [],
-      "phoneCandidates": [],
+      "phone": "053-4025-6611",
+      "phones": [
+        "053-4025-6611",
+        "053-558-0208",
+        "07-1429-1675",
+        "053-562-0091",
+        "053-525-8509"
+      ],
+      "phoneCandidates": [
+        {
+          "number": "053-4025-6611",
+          "score": 42,
+          "source": "네이버",
+          "keyword": "대구 서구 통학로 39 전화번호",
+          "sourceCounts": {
+            "네이버": 1
+          },
+          "sourceDetails": {
+            "네이버 웹검색": 1
+          },
+          "sourceSummary": "네이버 1회"
+        },
+        {
+          "number": "053-558-0208",
+          "score": 42,
+          "source": "네이버",
+          "keyword": "대구 서구 통학로 39 전화번호",
+          "sourceCounts": {
+            "네이버": 1
+          },
+          "sourceDetails": {
+            "네이버 웹검색": 1
+          },
+          "sourceSummary": "네이버 1회"
+        },
+        {
+          "number": "07-1429-1675",
+          "score": 42,
+          "source": "네이버",
+          "keyword": "대구 서구 통학로 39 전화번호",
+          "sourceCounts": {
+            "네이버": 1
+          },
+          "sourceDetails": {
+            "네이버 블로그검색": 1
+          },
+          "sourceSummary": "네이버 1회"
+        },
+        {
+          "number": "053-562-0091",
+          "score": 42,
+          "source": "네이버",
+          "keyword": "대구 서구 통학로 39 전화번호",
+          "sourceCounts": {
+            "네이버": 1
+          },
+          "sourceDetails": {
+            "네이버 블로그검색": 1
+          },
+          "sourceSummary": "네이버 1회"
+        },
+        {
+          "number": "053-525-8509",
+          "score": 42,
+          "source": "네이버",
+          "keyword": "대구 서구 통학로 39 전화번호",
+          "sourceCounts": {
+            "네이버": 1
+          },
+          "sourceDetails": {
+            "네이버 카페검색": 1
+          },
+          "sourceSummary": "네이버 1회"
+        }
+      ],
       "households": "",
       "source": "카카오 장소검색",
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "UNKNOWN",
+      "phoneStatus": "CANDIDATE",
       "reportCount": 0,
-      "confidenceScore": 0,
+      "confidenceScore": 42,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "대구광역시_서구_홍실2차"
@@ -778,20 +850,21 @@
       "phoneCandidates": [
         {
           "number": "053-650-6810",
-          "score": 83,
+          "score": 100,
           "source": "카카오",
-          "keyword": "성안오피스텔 관리사무소 전화번호, 성안 전화번호",
+          "keyword": "성안오피스텔 관리사무소 전화번호, 성안 전화번호, existing",
           "sourceCounts": {
-            "카카오": 2
+            "카카오": 3
           },
           "sourceDetails": {
-            "카카오 주소일치 전화번호 보강": 2
+            "카카오 주소일치 전화번호 보강": 2,
+            "카카오 장소검색": 1
           },
-          "sourceSummary": "카카오 2회"
+          "sourceSummary": "카카오 3회"
         },
         {
           "number": "053-650-6881",
-          "score": 81,
+          "score": 85,
           "source": "카카오",
           "keyword": "성안오피스텔 관리사무소 전화번호, 성안 전화번호",
           "sourceCounts": {
@@ -804,7 +877,7 @@
         },
         {
           "number": "054-613-0590",
-          "score": 79,
+          "score": 83,
           "source": "카카오",
           "keyword": "성안오피스텔 관리사무소 전화번호, 성안 전화번호",
           "sourceCounts": {
@@ -817,7 +890,7 @@
         },
         {
           "number": "053-650-7870",
-          "score": 77,
+          "score": 81,
           "source": "카카오",
           "keyword": "성안오피스텔 관리사무소 전화번호, 성안 전화번호",
           "sourceCounts": {
@@ -834,9 +907,9 @@
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "CANDIDATE",
+      "phoneStatus": "CONFIRMED",
       "reportCount": 0,
-      "confidenceScore": 83,
+      "confidenceScore": 100,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "대구광역시_서구_성안"

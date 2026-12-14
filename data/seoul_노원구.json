@@ -1,6 +1,6 @@
 {
-  "version": 1796984276,
-  "updatedAt": "2026-12-11 10:17:56",
+  "version": 1797233085,
+  "updatedAt": "2026-12-14 07:24:45",
   "sido": "서울특별시",
   "sigungu": "노원구",
   "count": 55,
@@ -288,25 +288,28 @@
         "02-948-9084",
         "010-9356-7391",
         "02-6225-6735",
-        "02-3296-5998"
+        "02-3296-5998",
+        "02-971-1002",
+        "02-979-8050"
       ],
       "phoneCandidates": [
         {
           "number": "02-948-9084",
-          "score": 83,
+          "score": 100,
           "source": "카카오",
-          "keyword": "태강아파트 전화번호, 태강 전화번호",
+          "keyword": "태강아파트 전화번호, 태강 전화번호, existing",
           "sourceCounts": {
-            "카카오": 2
+            "카카오": 3
           },
           "sourceDetails": {
-            "카카오 주소일치 전화번호 보강": 2
+            "카카오 주소일치 전화번호 보강": 2,
+            "카카오 장소검색": 1
           },
-          "sourceSummary": "카카오 2회"
+          "sourceSummary": "카카오 3회"
         },
         {
           "number": "010-9356-7391",
-          "score": 81,
+          "score": 91,
           "source": "카카오",
           "keyword": "태강아파트 전화번호, 태강 전화번호",
           "sourceCounts": {
@@ -319,7 +322,7 @@
         },
         {
           "number": "02-6225-6735",
-          "score": 79,
+          "score": 89,
           "source": "카카오",
           "keyword": "태강아파트 전화번호, 태강 전화번호",
           "sourceCounts": {
@@ -332,7 +335,7 @@
         },
         {
           "number": "02-3296-5998",
-          "score": 77,
+          "score": 87,
           "source": "카카오",
           "keyword": "태강아파트 전화번호, 태강 전화번호",
           "sourceCounts": {
@@ -342,6 +345,32 @@
             "카카오 주소일치 전화번호 보강": 2
           },
           "sourceSummary": "카카오 2회"
+        },
+        {
+          "number": "02-971-1002",
+          "score": 51,
+          "source": "네이버",
+          "keyword": "서울 노원구 공릉동 81 관리사무소, 서울 노원구 공릉동 81 관리실",
+          "sourceCounts": {
+            "네이버": 2
+          },
+          "sourceDetails": {
+            "네이버 블로그검색": 2
+          },
+          "sourceSummary": "네이버 2회"
+        },
+        {
+          "number": "02-979-8050",
+          "score": 42,
+          "source": "네이버",
+          "keyword": "서울 노원구 공릉동 81 관리사무소",
+          "sourceCounts": {
+            "네이버": 1
+          },
+          "sourceDetails": {
+            "네이버 카페검색": 1
+          },
+          "sourceSummary": "네이버 1회"
         }
       ],
       "households": "",
@@ -349,9 +378,9 @@
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "CANDIDATE",
+      "phoneStatus": "CONFIRMED",
       "reportCount": 0,
-      "confidenceScore": 83,
+      "confidenceScore": 100,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "서울특별시_노원구_태강"
@@ -1367,17 +1396,303 @@
       "address": "서울 노원구 동일로 1700\n서울 노원구 상계동 1267",
       "roadAddress": "서울 노원구 동일로 1700",
       "jibunAddress": "서울 노원구 상계동 1267",
-      "phone": "",
-      "phones": [],
-      "phoneCandidates": [],
+      "phone": "02-952-8534",
+      "phones": [
+        "02-952-8534",
+        "02-951-0460",
+        "02-951-0466",
+        "02-954-2300",
+        "02-479-2189",
+        "070-4272-9242",
+        "02-932-1119",
+        "02-3661-3184",
+        "02-991-0660",
+        "02-990-8112",
+        "02-935-7792",
+        "02-2666-2201",
+        "02-995-4199",
+        "02-930-5778",
+        "026-061-4866",
+        "02-951-8777",
+        "07-1449-0595",
+        "02-931-7141",
+        "02-977-8002",
+        "02-978-3000"
+      ],
+      "phoneCandidates": [
+        {
+          "number": "02-952-8534",
+          "score": 100,
+          "source": "114On, 네이버",
+          "keyword": "서울 노원구 상계동 1267 관리사무소, 상계동 토마토파르코 관리사무소, 노원구 토마토파르코 관리사무소, 노원구 노원구 토마토파르코 관리사무소, 노원구 토마토파르코 관리실, 토마토파르코오피스텔 관리사무소, 토마토파르코오피스텔 관리실",
+          "sourceCounts": {
+            "114On": 5,
+            "네이버": 7
+          },
+          "sourceDetails": {
+            "114On/네이버 스니펫": 5,
+            "네이버 블로그검색": 7
+          },
+          "sourceSummary": "114On 5회 · 네이버 7회"
+        },
+        {
+          "number": "02-951-0460",
+          "score": 100,
+          "source": "네이버",
+          "keyword": "상계동 토마토파르코 관리사무소, 토마토파르코오피스텔 관리사무소, 토마토파르코오피스텔 전화번호",
+          "sourceCounts": {
+            "네이버": 7
+          },
+          "sourceDetails": {
+            "네이버 블로그검색": 3,
+            "네이버 카페검색": 4
+          },
+          "sourceSummary": "네이버 7회"
+        },
+        {
+          "number": "02-951-0466",
+          "score": 100,
+          "source": "네이버",
+          "keyword": "상계동 토마토파르코 관리사무소, 토마토파르코오피스텔 관리사무소, 토마토파르코오피스텔 전화번호",
+          "sourceCounts": {
+            "네이버": 6
+          },
+          "sourceDetails": {
+            "네이버 블로그검색": 2,
+            "네이버 카페검색": 4
+          },
+          "sourceSummary": "네이버 6회"
+        },
+        {
+          "number": "02-954-2300",
+          "score": 100,
+          "source": "네이버",
+          "keyword": "노원구 토마토파르코 관리사무소, 노원구 노원구 토마토파르코 관리사무소, 토마토파르코오피스텔 관리사무소, 토마토파르코오피스텔 관리실",
+          "sourceCounts": {
+            "네이버": 5
+          },
+          "sourceDetails": {
+            "네이버 블로그검색": 5
+          },
+          "sourceSummary": "네이버 5회"
+        },
+        {
+          "number": "02-479-2189",
+          "score": 100,
+          "source": "네이버",
+          "keyword": "상계동 토마토파르코 관리사무소, 노원구 토마토파르코 관리사무소, 노원구 노원구 토마토파르코 관리사무소, 토마토파르코오피스텔 관리사무소",
+          "sourceCounts": {
+            "네이버": 5
+          },
+          "sourceDetails": {
+            "네이버 카페검색": 5
+          },
+          "sourceSummary": "네이버 5회"
+        },
+        {
+          "number": "070-4272-9242",
+          "score": 91,
+          "source": "114On",
+          "keyword": "서울 노원구 상계동 1267 전화번호",
+          "sourceCounts": {
+            "114On": 1
+          },
+          "sourceDetails": {
+            "114On/네이버 스니펫": 1
+          },
+          "sourceSummary": "114On 1회"
+        },
+        {
+          "number": "02-932-1119",
+          "score": 91,
+          "source": "114On",
+          "keyword": "토마토파르코오피스텔 전화번호",
+          "sourceCounts": {
+            "114On": 1
+          },
+          "sourceDetails": {
+            "114On/네이버 스니펫": 1
+          },
+          "sourceSummary": "114On 1회"
+        },
+        {
+          "number": "02-3661-3184",
+          "score": 83,
+          "source": "네이버",
+          "keyword": "서울 노원구 상계동 1267 전화번호, 토마토파르코오피스텔 전화번호, 토마토파르코 전화번호",
+          "sourceCounts": {
+            "네이버": 3
+          },
+          "sourceDetails": {
+            "네이버 카페검색": 3
+          },
+          "sourceSummary": "네이버 3회"
+        },
+        {
+          "number": "02-991-0660",
+          "score": 57,
+          "source": "네이버",
+          "keyword": "토마토파르코오피스텔 관리사무소, 토마토파르코 관리실",
+          "sourceCounts": {
+            "네이버": 2
+          },
+          "sourceDetails": {
+            "네이버 웹검색": 2
+          },
+          "sourceSummary": "네이버 2회"
+        },
+        {
+          "number": "02-990-8112",
+          "score": 51,
+          "source": "네이버",
+          "keyword": "서울 노원구 동일로 1700 전화번호, 토마토파르코 전화번호",
+          "sourceCounts": {
+            "네이버": 2
+          },
+          "sourceDetails": {
+            "네이버 카페검색": 2
+          },
+          "sourceSummary": "네이버 2회"
+        },
+        {
+          "number": "02-935-7792",
+          "score": 42,
+          "source": "네이버",
+          "keyword": "서울 노원구 상계동 1267 전화번호",
+          "sourceCounts": {
+            "네이버": 1
+          },
+          "sourceDetails": {
+            "네이버 블로그검색": 1
+          },
+          "sourceSummary": "네이버 1회"
+        },
+        {
+          "number": "02-2666-2201",
+          "score": 42,
+          "source": "네이버",
+          "keyword": "서울 노원구 상계동 1267 전화번호",
+          "sourceCounts": {
+            "네이버": 1
+          },
+          "sourceDetails": {
+            "네이버 카페검색": 1
+          },
+          "sourceSummary": "네이버 1회"
+        },
+        {
+          "number": "02-995-4199",
+          "score": 42,
+          "source": "네이버",
+          "keyword": "서울 노원구 상계동 1267 전화번호",
+          "sourceCounts": {
+            "네이버": 1
+          },
+          "sourceDetails": {
+            "네이버 카페검색": 1
+          },
+          "sourceSummary": "네이버 1회"
+        },
+        {
+          "number": "02-930-5778",
+          "score": 42,
+          "source": "네이버",
+          "keyword": "서울 노원구 동일로 1700 전화번호",
+          "sourceCounts": {
+            "네이버": 1
+          },
+          "sourceDetails": {
+            "네이버 웹검색": 1
+          },
+          "sourceSummary": "네이버 1회"
+        },
+        {
+          "number": "026-061-4866",
+          "score": 42,
+          "source": "네이버",
+          "keyword": "서울 노원구 동일로 1700 전화번호",
+          "sourceCounts": {
+            "네이버": 1
+          },
+          "sourceDetails": {
+            "네이버 웹검색": 1
+          },
+          "sourceSummary": "네이버 1회"
+        },
+        {
+          "number": "02-951-8777",
+          "score": 42,
+          "source": "네이버",
+          "keyword": "서울 노원구 동일로 1700 전화번호",
+          "sourceCounts": {
+            "네이버": 1
+          },
+          "sourceDetails": {
+            "네이버 웹검색": 1
+          },
+          "sourceSummary": "네이버 1회"
+        },
+        {
+          "number": "07-1449-0595",
+          "score": 42,
+          "source": "네이버",
+          "keyword": "서울 노원구 동일로 1700 전화번호",
+          "sourceCounts": {
+            "네이버": 1
+          },
+          "sourceDetails": {
+            "네이버 블로그검색": 1
+          },
+          "sourceSummary": "네이버 1회"
+        },
+        {
+          "number": "02-931-7141",
+          "score": 42,
+          "source": "네이버",
+          "keyword": "서울 노원구 동일로 1700 전화번호",
+          "sourceCounts": {
+            "네이버": 1
+          },
+          "sourceDetails": {
+            "네이버 카페검색": 1
+          },
+          "sourceSummary": "네이버 1회"
+        },
+        {
+          "number": "02-977-8002",
+          "score": 42,
+          "source": "네이버",
+          "keyword": "서울 노원구 동일로 1700 전화번호",
+          "sourceCounts": {
+            "네이버": 1
+          },
+          "sourceDetails": {
+            "네이버 카페검색": 1
+          },
+          "sourceSummary": "네이버 1회"
+        },
+        {
+          "number": "02-978-3000",
+          "score": 42,
+          "source": "네이버",
+          "keyword": "노원구 토마토파르코 관리실",
+          "sourceCounts": {
+            "네이버": 1
+          },
+          "sourceDetails": {
+            "네이버 카페검색": 1
+          },
+          "sourceSummary": "네이버 1회"
+        }
+      ],
       "households": "",
       "source": "카카오 장소검색",
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "UNKNOWN",
+      "phoneStatus": "CONFIRMED",
       "reportCount": 0,
-      "confidenceScore": 0,
+      "confidenceScore": 100,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "서울특별시_노원구_토마토파르코"
