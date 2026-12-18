@@ -1,6 +1,6 @@
 {
-  "version": 1797339409,
-  "updatedAt": "2026-12-15 12:56:49",
+  "version": 1797548803,
+  "updatedAt": "2026-12-17 23:06:43",
   "sido": "서울특별시",
   "sigungu": "양천구",
   "count": 68,
@@ -62,16 +62,17 @@
         {
           "number": "02-2648-2798",
           "score": 100,
-          "source": "카카오",
-          "keyword": "양천구 아파트 관리사무소, existing, 서울 양천구 목동서로 400 관리사무소, 서울 양천구 목동서로 400 관리실, 서울 양천구 신정동 311 관리사무소, 서울 양천구 신정동 311 관리실, 양천구 목동10단지 관리사무소, 양천구 양천구 목동10단지 관리사무소, 양천구 목동10단지 관리실, 목동아파트10단지 관리사",
+          "source": "카카오, 네이버부동산",
+          "keyword": "양천구 아파트 관리사무소, existing, naver_land_management",
           "sourceCounts": {
-            "카카오": 12
+            "카카오": 2,
+            "네이버부동산": 1
           },
           "sourceDetails": {
             "카카오 장소검색": 2,
-            "카카오 주소일치 전화번호 보강": 10
+            "네이버부동산 관리사무소": 1
           },
-          "sourceSummary": "카카오 12회"
+          "sourceSummary": "네이버부동산 1회 · 카카오 2회"
         }
       ],
       "households": "",
@@ -569,6 +570,84 @@
     },
     {
       "kaptCode": "",
+      "name": "목동신시가지8단지아파트 관리사무소",
+      "aliases": [
+        {
+          "name": "목동신시가지8단지아파트 관리사무소",
+          "source": "카카오"
+        }
+      ],
+      "type": "아파트",
+      "city": "양천구",
+      "sido": "서울특별시",
+      "district": "양천구",
+      "dong": "목동",
+      "address": "서울 양천구 목동서로 280\n서울 양천구 신정동 314",
+      "roadAddress": "서울 양천구 목동서로 280",
+      "jibunAddress": "서울 양천구 신정동 314",
+      "phone": "02-2648-7225",
+      "phones": [
+        "02-2648-7225",
+        "02-2648-7226",
+        "02-2648-2250"
+      ],
+      "phoneCandidates": [
+        {
+          "number": "02-2648-7225",
+          "score": 100,
+          "source": "카카오, 네이버부동산",
+          "keyword": "양천구 아파트 관리사무소, existing, naver_land_management",
+          "sourceCounts": {
+            "카카오": 2,
+            "네이버부동산": 1
+          },
+          "sourceDetails": {
+            "카카오 장소검색": 2,
+            "네이버부동산 관리사무소": 1
+          },
+          "sourceSummary": "네이버부동산 1회 · 카카오 2회"
+        },
+        {
+          "number": "02-2648-7226",
+          "score": 100,
+          "source": "네이버부동산",
+          "keyword": "naver_land_management",
+          "sourceCounts": {
+            "네이버부동산": 1
+          },
+          "sourceDetails": {
+            "네이버부동산 관리사무소": 1
+          },
+          "sourceSummary": "네이버부동산 1회"
+        },
+        {
+          "number": "02-2648-2250",
+          "score": 97,
+          "source": "네이버부동산",
+          "keyword": "naver_land_management",
+          "sourceCounts": {
+            "네이버부동산": 1
+          },
+          "sourceDetails": {
+            "네이버부동산 관리사무소": 1
+          },
+          "sourceSummary": "네이버부동산 1회"
+        }
+      ],
+      "households": "",
+      "source": "카카오 장소검색",
+      "verifiedAt": "카카오 장소검색",
+      "detailUpdatedAt": 0,
+      "listUpdatedAt": 0,
+      "phoneStatus": "CONFIRMED",
+      "reportCount": 0,
+      "confidenceScore": 100,
+      "lastReportedAt": 0,
+      "addressQuality": "ROAD_AND_JIBUN",
+      "sharedKey": "서울특별시_양천구_목동신시가지8"
+    },
+    {
+      "kaptCode": "",
       "name": "목동신시가지9단지아파트 관리사무소",
       "aliases": [
         {
@@ -761,47 +840,17 @@
       "address": "서울 양천구 목동서로 377\n서울 양천구 신정동 323-9",
       "roadAddress": "서울 양천구 목동서로 377",
       "jibunAddress": "서울 양천구 신정동 323-9",
-      "phone": "02-2653-1188",
-      "phones": [
-        "02-2653-1188",
-        "02-2648-9937"
-      ],
-      "phoneCandidates": [
-        {
-          "number": "02-2653-1188",
-          "score": 100,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        },
-        {
-          "number": "02-2648-9937",
-          "score": 97,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        }
-      ],
+      "phone": "",
+      "phones": [],
+      "phoneCandidates": [],
       "households": "",
       "source": "카카오 장소검색",
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "CONFIRMED",
+      "phoneStatus": "UNKNOWN",
       "reportCount": 0,
-      "confidenceScore": 100,
+      "confidenceScore": 0,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "서울특별시_양천구_목동이스타빌"
@@ -999,33 +1048,17 @@
       "address": "서울 양천구 목동중앙로 57\n서울 양천구 목동 772-7",
       "roadAddress": "서울 양천구 목동중앙로 57",
       "jibunAddress": "서울 양천구 목동 772-7",
-      "phone": "031-821-0823",
-      "phones": [
-        "031-821-0823"
-      ],
-      "phoneCandidates": [
-        {
-          "number": "031-821-0823",
-          "score": 100,
-          "source": "카카오",
-          "keyword": "신동아파밀리에아파트 관리사무소, 신동아파밀리에아파트 관리실, 신동아파밀리에 관리사무소, 신동아파밀리에 관리실, 신동아파밀리에아파트 관리단, 신동아파밀리에 관리단",
-          "sourceCounts": {
-            "카카오": 6
-          },
-          "sourceDetails": {
-            "카카오 주소일치 전화번호 보강": 6
-          },
-          "sourceSummary": "카카오 6회"
-        }
-      ],
+      "phone": "",
+      "phones": [],
+      "phoneCandidates": [],
       "households": "",
       "source": "카카오 장소검색",
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "CONFIRMED",
+      "phoneStatus": "UNKNOWN",
       "reportCount": 0,
-      "confidenceScore": 100,
+      "confidenceScore": 0,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "서울특별시_양천구_신동아파밀리에"
@@ -1143,33 +1176,17 @@
       "address": "서울 양천구 목동서로 295\n서울 양천구 신정동 319",
       "roadAddress": "서울 양천구 목동서로 295",
       "jibunAddress": "서울 양천구 신정동 319",
-      "phone": "02-3664-0838",
-      "phones": [
-        "02-3664-0838"
-      ],
-      "phoneCandidates": [
-        {
-          "number": "02-3664-0838",
-          "score": 100,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        }
-      ],
+      "phone": "",
+      "phones": [],
+      "phoneCandidates": [],
       "households": "",
       "source": "카카오 장소검색",
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "CONFIRMED",
+      "phoneStatus": "UNKNOWN",
       "reportCount": 0,
-      "confidenceScore": 100,
+      "confidenceScore": 0,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "서울특별시_양천구_우림필유"
@@ -1596,73 +1613,30 @@
       "address": "서울 양천구 목동동로 10\n서울 양천구 신정동 325",
       "roadAddress": "서울 양천구 목동동로 10",
       "jibunAddress": "서울 양천구 신정동 325",
-      "phone": "02-6734-9993",
+      "phone": "02-5552-7441",
       "phones": [
-        "02-6734-9993",
         "02-5552-7441",
-        "02-2648-4428",
-        "02-2649-2288",
         "010-4154-2951",
         "02-2653-3815",
         "010-3498-8569"
       ],
       "phoneCandidates": [
         {
-          "number": "02-6734-9993",
-          "score": 100,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        },
-        {
           "number": "02-5552-7441",
-          "score": 100,
+          "score": 83,
           "source": "카카오",
-          "keyword": "목동신시가지11단지아파트 전화번호, 목동신시가지11단지 전화번호, existing",
+          "keyword": "목동신시가지11단지아파트 전화번호, 목동신시가지11단지 전화번호",
           "sourceCounts": {
-            "카카오": 3
+            "카카오": 2
           },
           "sourceDetails": {
-            "카카오 주소일치 전화번호 보강": 2,
-            "카카오 장소검색": 1
+            "카카오 주소일치 전화번호 보강": 2
           },
-          "sourceSummary": "카카오 3회"
-        },
-        {
-          "number": "02-2648-4428",
-          "score": 97,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        },
-        {
-          "number": "02-2649-2288",
-          "score": 97,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
+          "sourceSummary": "카카오 2회"
         },
         {
           "number": "010-4154-2951",
-          "score": 91,
+          "score": 81,
           "source": "카카오",
           "keyword": "목동신시가지11단지아파트 전화번호, 목동신시가지11단지 전화번호",
           "sourceCounts": {
@@ -1675,7 +1649,7 @@
         },
         {
           "number": "02-2653-3815",
-          "score": 89,
+          "score": 79,
           "source": "카카오",
           "keyword": "목동신시가지11단지아파트 전화번호, 목동신시가지11단지 전화번호",
           "sourceCounts": {
@@ -1688,7 +1662,7 @@
         },
         {
           "number": "010-3498-8569",
-          "score": 87,
+          "score": 77,
           "source": "카카오",
           "keyword": "목동신시가지11단지아파트 전화번호, 목동신시가지11단지 전화번호",
           "sourceCounts": {
@@ -1705,44 +1679,12 @@
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "CONFIRMED",
+      "phoneStatus": "CANDIDATE",
       "reportCount": 0,
-      "confidenceScore": 100,
+      "confidenceScore": 83,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "서울특별시_양천구_목동신시가지11"
-    },
-    {
-      "kaptCode": "",
-      "name": "목동신시가지12단지아파트 관리사무소",
-      "aliases": [
-        {
-          "name": "목동신시가지12단지아파트 관리사무소",
-          "source": "카카오"
-        }
-      ],
-      "type": "아파트",
-      "city": "양천구",
-      "sido": "서울특별시",
-      "district": "양천구",
-      "dong": "목동동",
-      "address": "서울 양천구 목동동로 50\n서울 양천구 신정동 326",
-      "roadAddress": "서울 양천구 목동동로 50",
-      "jibunAddress": "서울 양천구 신정동 326",
-      "phone": "",
-      "phones": [],
-      "phoneCandidates": [],
-      "households": "",
-      "source": "카카오 장소검색",
-      "verifiedAt": "카카오 장소검색",
-      "detailUpdatedAt": 0,
-      "listUpdatedAt": 0,
-      "phoneStatus": "UNKNOWN",
-      "reportCount": 0,
-      "confidenceScore": 0,
-      "lastReportedAt": 0,
-      "addressQuality": "ROAD_AND_JIBUN",
-      "sharedKey": "서울특별시_양천구_목동신시가지12"
     },
     {
       "kaptCode": "",
@@ -2003,47 +1945,17 @@
       "address": "서울 양천구 목동동로 293\n서울 양천구 목동 917-9",
       "roadAddress": "서울 양천구 목동동로 293",
       "jibunAddress": "서울 양천구 목동 917-9",
-      "phone": "02-2168-3033",
-      "phones": [
-        "02-2168-3033",
-        "02-2168-2001"
-      ],
-      "phoneCandidates": [
-        {
-          "number": "02-2168-3033",
-          "score": 100,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        },
-        {
-          "number": "02-2168-2001",
-          "score": 97,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        }
-      ],
+      "phone": "",
+      "phones": [],
+      "phoneCandidates": [],
       "households": "",
       "source": "카카오 장소검색",
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "CONFIRMED",
+      "phoneStatus": "UNKNOWN",
       "reportCount": 0,
-      "confidenceScore": 100,
+      "confidenceScore": 0,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "서울특별시_양천구_현대41타워"
@@ -2065,61 +1977,17 @@
       "address": "서울 양천구 목동동로 233-1\n서울 양천구 목동 923-14",
       "roadAddress": "서울 양천구 목동동로 233-1",
       "jibunAddress": "서울 양천구 목동 923-14",
-      "phone": "02-2168-3033",
-      "phones": [
-        "02-2168-3033",
-        "02-835-2894",
-        "02-587-1922"
-      ],
-      "phoneCandidates": [
-        {
-          "number": "02-2168-3033",
-          "score": 100,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        },
-        {
-          "number": "02-835-2894",
-          "score": 97,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        },
-        {
-          "number": "02-587-1922",
-          "score": 97,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        }
-      ],
+      "phone": "",
+      "phones": [],
+      "phoneCandidates": [],
       "households": "",
       "source": "카카오 장소검색",
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "CONFIRMED",
+      "phoneStatus": "UNKNOWN",
       "reportCount": 0,
-      "confidenceScore": 100,
+      "confidenceScore": 0,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "서울특별시_양천구_현대드림타워"
@@ -2407,23 +2275,51 @@
       "address": "서울 양천구 화곡로 25\n서울 양천구 신월동 36-1",
       "roadAddress": "서울 양천구 화곡로 25",
       "jibunAddress": "서울 양천구 신월동 36-1",
-      "phone": "031-821-0823",
+      "phone": "02-985-3609",
       "phones": [
-        "031-821-0823"
+        "02-985-3609",
+        "02-904-5130",
+        "02-745-6678"
       ],
       "phoneCandidates": [
         {
-          "number": "031-821-0823",
+          "number": "02-985-3609",
           "score": 100,
-          "source": "카카오",
-          "keyword": "신동아파밀리에아파트 관리사무소, 신동아파밀리에아파트 관리실, 신동아파밀리에 관리사무소, 신동아파밀리에 관리실, 신동아파밀리에아파트 관리단, 신동아파밀리에 관리단",
+          "source": "네이버부동산",
+          "keyword": "naver_land_management",
           "sourceCounts": {
-            "카카오": 6
+            "네이버부동산": 1
           },
           "sourceDetails": {
-            "카카오 주소일치 전화번호 보강": 6
+            "네이버부동산 관리사무소": 1
           },
-          "sourceSummary": "카카오 6회"
+          "sourceSummary": "네이버부동산 1회"
+        },
+        {
+          "number": "02-904-5130",
+          "score": 97,
+          "source": "네이버부동산",
+          "keyword": "naver_land_management",
+          "sourceCounts": {
+            "네이버부동산": 1
+          },
+          "sourceDetails": {
+            "네이버부동산 관리사무소": 1
+          },
+          "sourceSummary": "네이버부동산 1회"
+        },
+        {
+          "number": "02-745-6678",
+          "score": 97,
+          "source": "네이버부동산",
+          "keyword": "naver_land_management",
+          "sourceCounts": {
+            "네이버부동산": 1
+          },
+          "sourceDetails": {
+            "네이버부동산 관리사무소": 1
+          },
+          "sourceSummary": "네이버부동산 1회"
         }
       ],
       "households": "",
@@ -2455,33 +2351,17 @@
       "address": "서울 양천구 화곡로3길 33\n서울 양천구 신월동 1-37",
       "roadAddress": "서울 양천구 화곡로3길 33",
       "jibunAddress": "서울 양천구 신월동 1-37",
-      "phone": "031-821-0823",
-      "phones": [
-        "031-821-0823"
-      ],
-      "phoneCandidates": [
-        {
-          "number": "031-821-0823",
-          "score": 100,
-          "source": "카카오",
-          "keyword": "신동아파밀리에아파트 관리사무소, 신동아파밀리에아파트 관리실, 신동아파밀리에 관리사무소, 신동아파밀리에 관리실, 신동아파밀리에아파트 관리단, 신동아파밀리에 관리단",
-          "sourceCounts": {
-            "카카오": 6
-          },
-          "sourceDetails": {
-            "카카오 주소일치 전화번호 보강": 6
-          },
-          "sourceSummary": "카카오 6회"
-        }
-      ],
+      "phone": "",
+      "phones": [],
+      "phoneCandidates": [],
       "households": "",
       "source": "카카오 장소검색",
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "CONFIRMED",
+      "phoneStatus": "UNKNOWN",
       "reportCount": 0,
-      "confidenceScore": 100,
+      "confidenceScore": 0,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "서울특별시_양천구_신동아파밀리에"
@@ -2972,47 +2852,17 @@
       "address": "서울 양천구 오목로5길 20\n서울 양천구 신월동 1057-1",
       "roadAddress": "서울 양천구 오목로5길 20",
       "jibunAddress": "서울 양천구 신월동 1057-1",
-      "phone": "02-2699-2285",
-      "phones": [
-        "02-2699-2285",
-        "02-2690-0941"
-      ],
-      "phoneCandidates": [
-        {
-          "number": "02-2699-2285",
-          "score": 100,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        },
-        {
-          "number": "02-2690-0941",
-          "score": 97,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        }
-      ],
+      "phone": "",
+      "phones": [],
+      "phoneCandidates": [],
       "households": "",
       "source": "카카오 장소검색",
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "CONFIRMED",
+      "phoneStatus": "UNKNOWN",
       "reportCount": 0,
-      "confidenceScore": 100,
+      "confidenceScore": 0,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "서울특별시_양천구_양천롯데캐슬2"
@@ -3034,67 +2884,24 @@
       "address": "서울 양천구 신정로11길 63\n서울 양천구 신정동 1283",
       "roadAddress": "서울 양천구 신정로11길 63",
       "jibunAddress": "서울 양천구 신정동 1283",
-      "phone": "02-904-5130",
+      "phone": "052-254-0175",
       "phones": [
-        "02-904-5130",
         "052-254-0175",
-        "02-812-8935",
-        "02-786-2238",
         "031-592-6824"
       ],
       "phoneCandidates": [
         {
-          "number": "02-904-5130",
-          "score": 100,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        },
-        {
           "number": "052-254-0175",
-          "score": 100,
+          "score": 63,
           "source": "카카오",
-          "keyword": "데시앙어린이집 전화번호, existing",
+          "keyword": "데시앙어린이집 전화번호",
           "sourceCounts": {
-            "카카오": 3
+            "카카오": 1
           },
           "sourceDetails": {
-            "카카오 주소일치 전화번호 보강": 1,
-            "카카오 장소검색": 2
+            "카카오 주소일치 전화번호 보강": 1
           },
-          "sourceSummary": "카카오 3회"
-        },
-        {
-          "number": "02-812-8935",
-          "score": 97,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        },
-        {
-          "number": "02-786-2238",
-          "score": 97,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
+          "sourceSummary": "카카오 1회"
         },
         {
           "number": "031-592-6824",
@@ -3115,9 +2922,9 @@
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "CONFIRMED",
+      "phoneStatus": "CANDIDATE",
       "reportCount": 0,
-      "confidenceScore": 100,
+      "confidenceScore": 63,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "서울특별시_양천구_데시앙어린이집"

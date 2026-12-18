@@ -1,9 +1,9 @@
 {
-  "version": 1796984477,
-  "updatedAt": "2026-12-11 10:21:17",
+  "version": 1797545783,
+  "updatedAt": "2026-12-17 22:16:23",
   "sido": "서울특별시",
   "sigungu": "도봉구",
-  "count": 51,
+  "count": 52,
   "items": [
     {
       "kaptCode": "",
@@ -1633,17 +1633,47 @@
       "address": "서울 도봉구 도봉로136길 14\n서울 도봉구 창동 825-1",
       "roadAddress": "서울 도봉구 도봉로136길 14",
       "jibunAddress": "서울 도봉구 창동 825-1",
-      "phone": "",
-      "phones": [],
-      "phoneCandidates": [],
+      "phone": "02-389-8300",
+      "phones": [
+        "02-389-8300",
+        "02-371-3800"
+      ],
+      "phoneCandidates": [
+        {
+          "number": "02-389-8300",
+          "score": 100,
+          "source": "네이버부동산",
+          "keyword": "naver_land_management",
+          "sourceCounts": {
+            "네이버부동산": 1
+          },
+          "sourceDetails": {
+            "네이버부동산 관리사무소": 1
+          },
+          "sourceSummary": "네이버부동산 1회"
+        },
+        {
+          "number": "02-371-3800",
+          "score": 97,
+          "source": "네이버부동산",
+          "keyword": "naver_land_management",
+          "sourceCounts": {
+            "네이버부동산": 1
+          },
+          "sourceDetails": {
+            "네이버부동산 관리사무소": 1
+          },
+          "sourceSummary": "네이버부동산 1회"
+        }
+      ],
       "households": "",
       "source": "카카오 장소검색",
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "UNKNOWN",
+      "phoneStatus": "CONFIRMED",
       "reportCount": 0,
-      "confidenceScore": 0,
+      "confidenceScore": 100,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "서울특별시_도봉구_북한산아이파크동"
@@ -2112,6 +2142,55 @@
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "서울특별시_도봉구_창동역큐브아레나"
+    },
+    {
+      "kaptCode": "",
+      "name": "창동주공18단지아파트 관리사무소",
+      "aliases": [
+        {
+          "name": "창동주공18단지아파트 관리사무소",
+          "source": "카카오"
+        }
+      ],
+      "type": "아파트",
+      "city": "도봉구",
+      "sido": "서울특별시",
+      "district": "도봉구",
+      "dong": "창동",
+      "address": "서울 도봉구 노해로70길 126\n서울 도봉구 창동 30",
+      "roadAddress": "서울 도봉구 노해로70길 126",
+      "jibunAddress": "서울 도봉구 창동 30",
+      "phone": "02-900-0414",
+      "phones": [
+        "02-900-0414"
+      ],
+      "phoneCandidates": [
+        {
+          "number": "02-900-0414",
+          "score": 100,
+          "source": "카카오",
+          "keyword": "도봉구 아파트 관리사무소, existing, 서울 도봉구 창동 30 관리사무소, 서울 도봉구 창동 30 관리실, 서울 도봉구 노해로70길 126 관리사무소, 서울 도봉구 노해로70길 126 관리실, 도봉구 창동주공18단지 관리사무소, 도봉구 도봉구 창동주공18단지 관리사무소, 도봉구 창동주공18단지 관리실, 창동주공18단",
+          "sourceCounts": {
+            "카카오": 12
+          },
+          "sourceDetails": {
+            "카카오 장소검색": 2,
+            "카카오 주소일치 전화번호 보강": 10
+          },
+          "sourceSummary": "카카오 12회"
+        }
+      ],
+      "households": "",
+      "source": "카카오 장소검색",
+      "verifiedAt": "카카오 장소검색",
+      "detailUpdatedAt": 0,
+      "listUpdatedAt": 0,
+      "phoneStatus": "CONFIRMED",
+      "reportCount": 0,
+      "confidenceScore": 100,
+      "lastReportedAt": 0,
+      "addressQuality": "ROAD_AND_JIBUN",
+      "sharedKey": "서울특별시_도봉구_창동주공18"
     },
     {
       "kaptCode": "",

@@ -1,6 +1,6 @@
 {
-  "version": 1797230064,
-  "updatedAt": "2026-12-14 06:34:24",
+  "version": 1797553351,
+  "updatedAt": "2026-12-18 00:22:31",
   "sido": "부산광역시",
   "sigungu": "영도구",
   "count": 29,
@@ -126,16 +126,17 @@
         {
           "number": "051-405-3393",
           "score": 100,
-          "source": "카카오",
-          "keyword": "영도구 아파트 관리사무소, existing, 부산 영도구 동삼동 265 관리사무소, 부산 영도구 동삼동 265 관리실, 부산 영도구 동삼동로 10 관리사무소, 부산 영도구 동삼동로 10 관리실, 동삼동 경전 관리사무소, 영도구 경전 관리사무소, 영도구 영도구 경전 관리사무소, 영도구 경전 관리실, 경전아파트 관리사무소 전",
+          "source": "카카오, 네이버부동산",
+          "keyword": "영도구 아파트 관리사무소, existing, naver_land_management",
           "sourceCounts": {
-            "카카오": 12
+            "카카오": 2,
+            "네이버부동산": 1
           },
           "sourceDetails": {
             "카카오 장소검색": 2,
-            "카카오 주소일치 전화번호 보강": 10
+            "네이버부동산 관리사무소": 1
           },
-          "sourceSummary": "카카오 12회"
+          "sourceSummary": "네이버부동산 1회 · 카카오 2회"
         }
       ],
       "households": "",
@@ -697,33 +698,17 @@
       "address": "부산 영도구 대교로2번길 26\n부산 영도구 봉래동3가 149",
       "roadAddress": "부산 영도구 대교로2번길 26",
       "jibunAddress": "부산 영도구 봉래동3가 149",
-      "phone": "051-341-4206",
-      "phones": [
-        "051-341-4206"
-      ],
-      "phoneCandidates": [
-        {
-          "number": "051-341-4206",
-          "score": 100,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        }
-      ],
+      "phone": "",
+      "phones": [],
+      "phoneCandidates": [],
       "households": "",
       "source": "카카오 장소검색",
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "CONFIRMED",
+      "phoneStatus": "UNKNOWN",
       "reportCount": 0,
-      "confidenceScore": 100,
+      "confidenceScore": 0,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "부산광역시_영도구_수근에이스타운"
@@ -1098,17 +1083,33 @@
       "address": "부산 영도구 태종로 393\n부산 영도구 청학동 50-1",
       "roadAddress": "부산 영도구 태종로 393",
       "jibunAddress": "부산 영도구 청학동 50-1",
-      "phone": "",
-      "phones": [],
-      "phoneCandidates": [],
+      "phone": "051-412-1600",
+      "phones": [
+        "051-412-1600"
+      ],
+      "phoneCandidates": [
+        {
+          "number": "051-412-1600",
+          "score": 100,
+          "source": "네이버부동산",
+          "keyword": "naver_land_management",
+          "sourceCounts": {
+            "네이버부동산": 1
+          },
+          "sourceDetails": {
+            "네이버부동산 관리사무소": 1
+          },
+          "sourceSummary": "네이버부동산 1회"
+        }
+      ],
       "households": "",
       "source": "카카오 장소검색",
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "UNKNOWN",
+      "phoneStatus": "CONFIRMED",
       "reportCount": 0,
-      "confidenceScore": 0,
+      "confidenceScore": 100,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "부산광역시_영도구_원우"

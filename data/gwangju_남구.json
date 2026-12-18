@@ -1,6 +1,6 @@
 {
-  "version": 1797231164,
-  "updatedAt": "2026-12-14 06:52:44",
+  "version": 1797559030,
+  "updatedAt": "2026-12-18 01:57:10",
   "sido": "광주광역시",
   "sigungu": "남구",
   "count": 49,
@@ -775,33 +775,17 @@
       "address": "전남광주통합특별시 남구 월산동 242-1",
       "roadAddress": "",
       "jibunAddress": "전남광주통합특별시 남구 월산동 242-1",
-      "phone": "062-385-0333",
-      "phones": [
-        "062-385-0333"
-      ],
-      "phoneCandidates": [
-        {
-          "number": "062-385-0333",
-          "score": 100,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        }
-      ],
+      "phone": "",
+      "phones": [],
+      "phoneCandidates": [],
       "households": "",
       "source": "카카오 장소검색",
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "CONFIRMED",
+      "phoneStatus": "UNKNOWN",
       "reportCount": 0,
-      "confidenceScore": 100,
+      "confidenceScore": 0,
       "lastReportedAt": 0,
       "addressQuality": "JIBUN_ONLY",
       "sharedKey": "광주광역시_남구_두산위브트레지움월산"
@@ -1287,15 +1271,15 @@
         {
           "number": "062-676-6670",
           "score": 100,
-          "source": "카카오",
-          "keyword": "전남광주통합특별시 남구 주월동 1328 관리사무소, 전남광주통합특별시 남구 주월동 1328 관리실, 전남광주통합특별시 남구 서문대로812번길 4-8 관리사무소, 전남광주통합특별시 남구 서문대로812번길 4-8 관리실, 주월동 남구주월골드클래스어반시티 관리사무소, 남구주월골드클래스어반시티아파트 관리사무소, 남구주월골드클래스",
+          "source": "네이버부동산",
+          "keyword": "naver_land_management",
           "sourceCounts": {
-            "카카오": 16
+            "네이버부동산": 1
           },
           "sourceDetails": {
-            "카카오 주소일치 전화번호 보강": 16
+            "네이버부동산 관리사무소": 1
           },
-          "sourceSummary": "카카오 16회"
+          "sourceSummary": "네이버부동산 1회"
         }
       ],
       "households": "",
@@ -1456,6 +1440,55 @@
     },
     {
       "kaptCode": "",
+      "name": "해태아파트주월1차 관리사무소",
+      "aliases": [
+        {
+          "name": "해태아파트주월1차 관리사무소",
+          "source": "카카오"
+        }
+      ],
+      "type": "아파트",
+      "city": "남구",
+      "sido": "광주광역시",
+      "district": "남구",
+      "dong": "주월동",
+      "address": "전남광주통합특별시 남구 회재로1173번길 40\n전남광주통합특별시 남구 주월동 81-2",
+      "roadAddress": "전남광주통합특별시 남구 회재로1173번길 40",
+      "jibunAddress": "전남광주통합특별시 남구 주월동 81-2",
+      "phone": "062-672-5033",
+      "phones": [
+        "062-672-5033"
+      ],
+      "phoneCandidates": [
+        {
+          "number": "062-672-5033",
+          "score": 100,
+          "source": "카카오",
+          "keyword": "남구 아파트 관리사무소, existing, 전남광주통합특별시 남구 주월동 81-2 관리사무소, 전남광주통합특별시 남구 주월동 81-2 관리실, 전남광주통합특별시 남구 회재로1173번길 40 관리사무소, 전남광주통합특별시 남구 회재로1173번길 40 관리실, 주월동 해태주월1차 관리사무소, 남구 해태주월1차 관리사무소, 남",
+          "sourceCounts": {
+            "카카오": 12
+          },
+          "sourceDetails": {
+            "카카오 장소검색": 2,
+            "카카오 주소일치 전화번호 보강": 10
+          },
+          "sourceSummary": "카카오 12회"
+        }
+      ],
+      "households": "",
+      "source": "카카오 장소검색",
+      "verifiedAt": "카카오 장소검색",
+      "detailUpdatedAt": 0,
+      "listUpdatedAt": 0,
+      "phoneStatus": "CONFIRMED",
+      "reportCount": 0,
+      "confidenceScore": 100,
+      "lastReportedAt": 0,
+      "addressQuality": "ROAD_AND_JIBUN",
+      "sharedKey": "광주광역시_남구_해태주월1차"
+    },
+    {
+      "kaptCode": "",
       "name": "광주에너지밸리D2블록중흥S-클래스아파트 (예정)",
       "aliases": [
         {
@@ -1552,82 +1585,6 @@
     },
     {
       "kaptCode": "",
-      "name": "대주1차아파트 관리사무소",
-      "aliases": [
-        {
-          "name": "대주1차아파트 관리사무소",
-          "source": "카카오"
-        }
-      ],
-      "type": "아파트",
-      "city": "남구",
-      "sido": "광주광역시",
-      "district": "남구",
-      "dong": "진월동",
-      "address": "전남광주통합특별시 남구 서문대로678번길 7\n전남광주통합특별시 남구 진월동 249",
-      "roadAddress": "전남광주통합특별시 남구 서문대로678번길 7",
-      "jibunAddress": "전남광주통합특별시 남구 진월동 249",
-      "phone": "062-945-5063",
-      "phones": [
-        "062-945-5063",
-        "062-682-0818",
-        "062-681-6262"
-      ],
-      "phoneCandidates": [
-        {
-          "number": "062-945-5063",
-          "score": 100,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        },
-        {
-          "number": "062-682-0818",
-          "score": 97,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        },
-        {
-          "number": "062-681-6262",
-          "score": 97,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        }
-      ],
-      "households": "",
-      "source": "카카오 장소검색",
-      "verifiedAt": "카카오 장소검색",
-      "detailUpdatedAt": 0,
-      "listUpdatedAt": 0,
-      "phoneStatus": "CONFIRMED",
-      "reportCount": 0,
-      "confidenceScore": 100,
-      "lastReportedAt": 0,
-      "addressQuality": "ROAD_AND_JIBUN",
-      "sharedKey": "광주광역시_남구_대주1차"
-    },
-    {
-      "kaptCode": "",
       "name": "삼익세라믹아파트 관리사무소",
       "aliases": [
         {
@@ -1657,52 +1614,52 @@
           "source": "카카오",
           "keyword": "남구 아파트 관리사무소, existing, 전남광주통합특별시 남구 진월동 250-8 관리사무소, 전남광주통합특별시 남구 진월동 250-8 관리실, 전남광주통합특별시 남구 서문대로 660 관리사무소, 전남광주통합특별시 남구 서문대로 660 관리실, 진월동 삼익세라믹 관리사무소, 남구 남구 삼익세라믹 관리사무소, 삼익세라믹아",
           "sourceCounts": {
-            "카카오": 10
+            "카카오": 14
           },
           "sourceDetails": {
             "카카오 장소검색": 2,
-            "카카오 주소일치 전화번호 보강": 8
+            "카카오 주소일치 전화번호 보강": 12
           },
-          "sourceSummary": "카카오 10회"
+          "sourceSummary": "카카오 14회"
         },
         {
           "number": "042-271-8712",
-          "score": 83,
+          "score": 100,
           "source": "카카오",
-          "keyword": "삼익세라믹아파트 관리사무소 전화번호, 삼익세라믹 전화번호",
+          "keyword": "삼익세라믹아파트 관리사무소 관리실, 삼익세라믹아파트 관리사무소 관리사무소, 삼익세라믹아파트 관리사무소 관리단, 삼익세라믹 관리사무소, 삼익세라믹 관리실, 삼익세라믹 관리단",
           "sourceCounts": {
-            "카카오": 2
+            "카카오": 6
           },
           "sourceDetails": {
-            "카카오 주소일치 전화번호 보강": 2
+            "카카오 주소일치 전화번호 보강": 6
           },
-          "sourceSummary": "카카오 2회"
+          "sourceSummary": "카카오 6회"
         },
         {
           "number": "02-902-8455",
-          "score": 79,
+          "score": 100,
           "source": "카카오",
-          "keyword": "삼익세라믹아파트 관리사무소 전화번호, 삼익세라믹 전화번호",
+          "keyword": "삼익세라믹아파트 관리사무소 관리실, 삼익세라믹아파트 관리사무소 관리사무소, 삼익세라믹아파트 관리사무소 관리단, 삼익세라믹 관리사무소, 삼익세라믹 관리실, 삼익세라믹 관리단",
           "sourceCounts": {
-            "카카오": 2
+            "카카오": 6
           },
           "sourceDetails": {
-            "카카오 주소일치 전화번호 보강": 2
+            "카카오 주소일치 전화번호 보강": 6
           },
-          "sourceSummary": "카카오 2회"
+          "sourceSummary": "카카오 6회"
         },
         {
           "number": "032-341-3641",
-          "score": 77,
+          "score": 100,
           "source": "카카오",
-          "keyword": "삼익세라믹아파트 관리사무소 전화번호, 삼익세라믹 전화번호",
+          "keyword": "삼익세라믹아파트 관리사무소 관리실, 삼익세라믹아파트 관리사무소 관리사무소, 삼익세라믹아파트 관리사무소 관리단, 삼익세라믹 관리사무소, 삼익세라믹 관리실, 삼익세라믹 관리단",
           "sourceCounts": {
-            "카카오": 2
+            "카카오": 6
           },
           "sourceDetails": {
-            "카카오 주소일치 전화번호 보강": 2
+            "카카오 주소일치 전화번호 보강": 6
           },
-          "sourceSummary": "카카오 2회"
+          "sourceSummary": "카카오 6회"
         }
       ],
       "households": "",
@@ -1734,61 +1691,17 @@
       "address": "전남광주통합특별시 남구 서문대로 614\n전남광주통합특별시 남구 진월동 508-5",
       "roadAddress": "전남광주통합특별시 남구 서문대로 614",
       "jibunAddress": "전남광주통합특별시 남구 진월동 508-5",
-      "phone": "062-652-8661",
-      "phones": [
-        "062-652-8661",
-        "062-651-6142",
-        "062-651-0307"
-      ],
-      "phoneCandidates": [
-        {
-          "number": "062-652-8661",
-          "score": 100,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        },
-        {
-          "number": "062-651-6142",
-          "score": 97,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        },
-        {
-          "number": "062-651-0307",
-          "score": 97,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
-          "sourceCounts": {
-            "네이버부동산": 1
-          },
-          "sourceDetails": {
-            "네이버부동산 관리사무소": 1
-          },
-          "sourceSummary": "네이버부동산 1회"
-        }
-      ],
+      "phone": "",
+      "phones": [],
+      "phoneCandidates": [],
       "households": "",
       "source": "카카오 장소검색",
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "CONFIRMED",
+      "phoneStatus": "UNKNOWN",
       "reportCount": 0,
-      "confidenceScore": 100,
+      "confidenceScore": 0,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "광주광역시_남구_샵"
@@ -2084,8 +1997,8 @@
         "062-652-3020",
         "052-700-2120",
         "061-282-4562",
-        "061-283-2220",
         "063-212-0279",
+        "061-283-2220",
         "063-451-0045",
         "053-269-3030"
       ],
@@ -2131,7 +2044,7 @@
           "sourceSummary": "카카오 1회"
         },
         {
-          "number": "061-283-2220",
+          "number": "063-212-0279",
           "score": 63,
           "source": "카카오",
           "keyword": "풍경채어린이집 전화번호",
@@ -2144,7 +2057,7 @@
           "sourceSummary": "카카오 1회"
         },
         {
-          "number": "063-212-0279",
+          "number": "061-283-2220",
           "score": 63,
           "source": "카카오",
           "keyword": "풍경채어린이집 전화번호",
