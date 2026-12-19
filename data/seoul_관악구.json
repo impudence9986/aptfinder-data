@@ -1,6 +1,6 @@
 {
-  "version": 1797544731,
-  "updatedAt": "2026-12-17 21:58:51",
+  "version": 1797710276,
+  "updatedAt": "2026-12-19 19:57:56",
   "sido": "서울특별시",
   "sigungu": "관악구",
   "count": 65,
@@ -1696,15 +1696,17 @@
         {
           "number": "02-882-1005",
           "score": 100,
-          "source": "네이버부동산",
-          "keyword": "naver_land_management",
+          "source": "네이버부동산, 카카오",
+          "keyword": "naver_land_management, existing",
           "sourceCounts": {
-            "네이버부동산": 1
+            "네이버부동산": 1,
+            "카카오": 1
           },
           "sourceDetails": {
-            "네이버부동산 관리사무소": 1
+            "네이버부동산 관리사무소": 1,
+            "카카오 장소검색": 1
           },
-          "sourceSummary": "네이버부동산 1회"
+          "sourceSummary": "네이버부동산 1회 · 카카오 1회"
         }
       ],
       "households": "",
@@ -1736,17 +1738,33 @@
       "address": "서울 관악구 약수암길 1-8\n서울 관악구 신림동 316-55",
       "roadAddress": "서울 관악구 약수암길 1-8",
       "jibunAddress": "서울 관악구 신림동 316-55",
-      "phone": "",
-      "phones": [],
-      "phoneCandidates": [],
+      "phone": "02-6958-9334",
+      "phones": [
+        "02-6958-9334"
+      ],
+      "phoneCandidates": [
+        {
+          "number": "02-6958-9334",
+          "score": 100,
+          "source": "네이버부동산",
+          "keyword": "naver_land_management",
+          "sourceCounts": {
+            "네이버부동산": 1
+          },
+          "sourceDetails": {
+            "네이버부동산 관리사무소": 1
+          },
+          "sourceSummary": "네이버부동산 1회"
+        }
+      ],
       "households": "",
       "source": "카카오 장소검색",
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "UNKNOWN",
+      "phoneStatus": "CONFIRMED",
       "reportCount": 0,
-      "confidenceScore": 0,
+      "confidenceScore": 100,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "서울특별시_관악구_서울대벤처타운역푸르지오정문"

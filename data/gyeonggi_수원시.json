@@ -1,6 +1,6 @@
 {
-  "version": 1797464925,
-  "updatedAt": "2026-12-16 23:48:45",
+  "version": 1797709948,
+  "updatedAt": "2026-12-19 19:52:28",
   "sido": "경기도",
   "sigungu": "수원시",
   "count": 265,
@@ -130,17 +130,33 @@
       "address": "경기 수원시 팔달구 매산로 45\n경기 수원시 팔달구 매산로2가 40-4",
       "roadAddress": "경기 수원시 팔달구 매산로 45",
       "jibunAddress": "경기 수원시 팔달구 매산로2가 40-4",
-      "phone": "",
-      "phones": [],
-      "phoneCandidates": [],
+      "phone": "031-481-8901",
+      "phones": [
+        "031-481-8901"
+      ],
+      "phoneCandidates": [
+        {
+          "number": "031-481-8901",
+          "score": 100,
+          "source": "네이버부동산",
+          "keyword": "naver_land_management",
+          "sourceCounts": {
+            "네이버부동산": 1
+          },
+          "sourceDetails": {
+            "네이버부동산 관리사무소": 1
+          },
+          "sourceSummary": "네이버부동산 1회"
+        }
+      ],
       "households": "",
       "source": "카카오 장소검색",
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "UNKNOWN",
+      "phoneStatus": "CONFIRMED",
       "reportCount": 0,
-      "confidenceScore": 0,
+      "confidenceScore": 100,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "경기도_수원시_삼호골든프라자"
@@ -5486,23 +5502,66 @@
       "address": "경기 수원시 권선구 서수원로 219\n경기 수원시 권선구 오목천동 951",
       "roadAddress": "경기 수원시 권선구 서수원로 219",
       "jibunAddress": "경기 수원시 권선구 오목천동 951",
-      "phone": "031-297-0071",
+      "phone": "031-298-7414",
       "phones": [
-        "031-297-0071"
+        "031-298-7414",
+        "031-297-0071",
+        "031-291-4300",
+        "031-297-4825"
       ],
       "phoneCandidates": [
         {
-          "number": "031-297-0071",
-          "score": 77,
-          "source": "카카오",
-          "keyword": "오목천푸르지오1단지아파트 전화번호, 오목천푸르지오1단지 전화번호",
+          "number": "031-298-7414",
+          "score": 100,
+          "source": "네이버부동산",
+          "keyword": "naver_land_management",
           "sourceCounts": {
-            "카카오": 2
+            "네이버부동산": 1
           },
           "sourceDetails": {
-            "카카오 주소일치 전화번호 보강": 2
+            "네이버부동산 관리사무소": 1
           },
-          "sourceSummary": "카카오 2회"
+          "sourceSummary": "네이버부동산 1회"
+        },
+        {
+          "number": "031-297-0071",
+          "score": 100,
+          "source": "카카오",
+          "keyword": "오목천푸르지오1단지아파트 전화번호, 오목천푸르지오1단지 전화번호, existing",
+          "sourceCounts": {
+            "카카오": 3
+          },
+          "sourceDetails": {
+            "카카오 주소일치 전화번호 보강": 2,
+            "카카오 장소검색": 1
+          },
+          "sourceSummary": "카카오 3회"
+        },
+        {
+          "number": "031-291-4300",
+          "score": 97,
+          "source": "네이버부동산",
+          "keyword": "naver_land_management",
+          "sourceCounts": {
+            "네이버부동산": 1
+          },
+          "sourceDetails": {
+            "네이버부동산 관리사무소": 1
+          },
+          "sourceSummary": "네이버부동산 1회"
+        },
+        {
+          "number": "031-297-4825",
+          "score": 97,
+          "source": "네이버부동산",
+          "keyword": "naver_land_management",
+          "sourceCounts": {
+            "네이버부동산": 1
+          },
+          "sourceDetails": {
+            "네이버부동산 관리사무소": 1
+          },
+          "sourceSummary": "네이버부동산 1회"
         }
       ],
       "households": "",
@@ -5510,9 +5569,9 @@
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "CANDIDATE",
+      "phoneStatus": "CONFIRMED",
       "reportCount": 0,
-      "confidenceScore": 77,
+      "confidenceScore": 100,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "경기도_수원시_오목천푸르지오1"
