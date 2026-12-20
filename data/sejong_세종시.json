@@ -1,6 +1,6 @@
 {
-  "version": 1797632767,
-  "updatedAt": "2026-12-18 22:26:07",
+  "version": 1797800392,
+  "updatedAt": "2026-12-20 20:59:52",
   "sido": "세종특별자치시",
   "sigungu": "세종시",
   "count": 172,
@@ -3961,25 +3961,27 @@
       "phones": [
         "044-863-2344",
         "044-866-4681",
-        "044-864-2563"
+        "044-864-2563",
+        "044-866-0010"
       ],
       "phoneCandidates": [
         {
           "number": "044-863-2344",
-          "score": 81,
+          "score": 100,
           "source": "카카오",
-          "keyword": "산울마을7단지세종리첸시아파밀리에아파트 전화번호, 산울마을7단지세종리첸시아파밀리에 전화번호",
+          "keyword": "산울마을7단지세종리첸시아파밀리에아파트 전화번호, 산울마을7단지세종리첸시아파밀리에 전화번호, existing",
           "sourceCounts": {
-            "카카오": 2
+            "카카오": 3
           },
           "sourceDetails": {
-            "카카오 주소일치 전화번호 보강": 2
+            "카카오 주소일치 전화번호 보강": 2,
+            "카카오 장소검색": 1
           },
-          "sourceSummary": "카카오 2회"
+          "sourceSummary": "카카오 3회"
         },
         {
           "number": "044-866-4681",
-          "score": 79,
+          "score": 85,
           "source": "카카오",
           "keyword": "산울마을7단지세종리첸시아파밀리에아파트 전화번호, 산울마을7단지세종리첸시아파밀리에 전화번호",
           "sourceCounts": {
@@ -3992,7 +3994,7 @@
         },
         {
           "number": "044-864-2563",
-          "score": 77,
+          "score": 83,
           "source": "카카오",
           "keyword": "산울마을7단지세종리첸시아파밀리에아파트 전화번호, 산울마을7단지세종리첸시아파밀리에 전화번호",
           "sourceCounts": {
@@ -4002,6 +4004,19 @@
             "카카오 주소일치 전화번호 보강": 2
           },
           "sourceSummary": "카카오 2회"
+        },
+        {
+          "number": "044-866-0010",
+          "score": 42,
+          "source": "네이버",
+          "keyword": "세종특별자치시 산울동 152-1 관리사무소",
+          "sourceCounts": {
+            "네이버": 1
+          },
+          "sourceDetails": {
+            "네이버 블로그검색": 1
+          },
+          "sourceSummary": "네이버 1회"
         }
       ],
       "households": "",
@@ -4009,9 +4024,9 @@
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "CANDIDATE",
+      "phoneStatus": "CONFIRMED",
       "reportCount": 0,
-      "confidenceScore": 81,
+      "confidenceScore": 100,
       "lastReportedAt": 0,
       "addressQuality": "ROAD_AND_JIBUN",
       "sharedKey": "세종특별자치시_세종시_산울마을7세종리첸시아파밀리에"
@@ -8432,17 +8447,33 @@
       "address": "세종특별자치시 합강동 171-3",
       "roadAddress": "",
       "jibunAddress": "세종특별자치시 합강동 171-3",
-      "phone": "",
-      "phones": [],
-      "phoneCandidates": [],
+      "phone": "02-600-0570",
+      "phones": [
+        "02-600-0570"
+      ],
+      "phoneCandidates": [
+        {
+          "number": "02-600-0570",
+          "score": 42,
+          "source": "네이버",
+          "keyword": "세종특별자치시 합강동 171-3 전화번호",
+          "sourceCounts": {
+            "네이버": 1
+          },
+          "sourceDetails": {
+            "네이버 블로그검색": 1
+          },
+          "sourceSummary": "네이버 1회"
+        }
+      ],
       "households": "",
       "source": "카카오 장소검색",
       "verifiedAt": "카카오 장소검색",
       "detailUpdatedAt": 0,
       "listUpdatedAt": 0,
-      "phoneStatus": "UNKNOWN",
+      "phoneStatus": "CANDIDATE",
       "reportCount": 0,
-      "confidenceScore": 0,
+      "confidenceScore": 42,
       "lastReportedAt": 0,
       "addressQuality": "JIBUN_ONLY",
       "sharedKey": "세종특별자치시_세종시_세종스마트시티엘수자인l6bl2030년01월예정"
