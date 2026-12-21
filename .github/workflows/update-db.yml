@@ -7,7 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       force_phase:
-        description: "auto, main, repair, verify"
+        description: "priority 선택 시 수원·오산·화성 지역을 먼저 갱신합니다."
+        type: choice
+        options: [auto, priority, main, repair, verify]
         required: false
         default: "auto"
 
@@ -28,6 +30,9 @@ jobs:
   update-db:
     runs-on: ubuntu-latest
     timeout-minutes: 350
+    env:
+      FORCE_PHASE: ${{ github.event.inputs.force_phase }}
+      MAX_RUNTIME_MINUTES: ${{ github.event.inputs.max_runtime_minutes }}
 
     steps:
       - name: Checkout
@@ -51,12 +56,13 @@ jobs:
         run: |
           set -e
 
-          FORCE_PHASE="${{ github.event.inputs.force_phase }}"
           if [ -z "$FORCE_PHASE" ]; then FORCE_PHASE="auto"; fi
 
           PHASE="main"
 
-          if [ "$FORCE_PHASE" = "main" ]; then
+          if [ "$FORCE_PHASE" = "priority" ]; then
+            PHASE="priority"
+          elif [ "$FORCE_PHASE" = "main" ]; then
             PHASE="main"
           elif [ "$FORCE_PHASE" = "repair" ]; then
             PHASE="repair"
@@ -83,6 +89,11 @@ jobs:
                 NAVER_PENDING=$(python -c "import json; print(len(json.load(open('data/_naver_queue.json', encoding='utf-8')).get('pending', [])))" 2>/dev/null || echo "0")
               fi
 
+              NAVER_DEEP_PENDING=0
+              if [ -f "data/_naver_queue.json" ]; then
+                NAVER_DEEP_PENDING=$(python -c "import json; print(len(json.load(open('data/_naver_queue.json', encoding='utf-8')).get('deepPending', [])))" 2>/dev/null || echo "0")
+              fi
+
               REPAIR_PENDING=0
               if [ -f "data/_repair_queue.json" ]; then
                 REPAIR_PENDING=$(python -c "import json; print(len(json.load(open('data/_repair_queue.json', encoding='utf-8')).get('pending', [])))" 2>/dev/null || echo "0")
@@ -93,7 +104,7 @@ jobs:
                 VERIFY_PENDING=$(python -c "import json; print(len(json.load(open('data/_verify_queue.json', encoding='utf-8')).get('pending', [])))" 2>/dev/null || echo "0")
               fi
 
-              if [ "$NAVER_PENDING" -gt 0 ] || [ "$REPAIR_PENDING" -gt 0 ]; then
+              if [ "$NAVER_PENDING" -gt 0 ] || [ "$NAVER_DEEP_PENDING" -gt 0 ] || [ "$REPAIR_PENDING" -gt 0 ]; then
                 PHASE="repair"
               elif [ "$VERIFY_PENDING" -gt 0 ]; then
                 PHASE="verify"
@@ -103,6 +114,22 @@ jobs:
 
           echo "Selected phase: $PHASE"
           echo "phase=$PHASE" >> "$GITHUB_OUTPUT"
+
+      - name: Refresh Suwon Osan Hwaseong
+        if: steps.decide.outputs.phase == 'priority'
+        env:
+          PUBLIC_DATA_SERVICE_KEY: ${{ secrets.PUBLIC_DATA_SERVICE_KEY }}
+          KAKAO_REST_API_KEY: ${{ secrets.KAKAO_REST_API_KEY }}
+          NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
+          NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
+          KAKAO_DAILY_QUOTA: "100000"
+          KAKAO_RESERVED_FOR_APP: "500"
+          NAVER_DAILY_QUOTA: "25000"
+          NAVER_RESERVED_FOR_APP: "1000"
+          APTFINDER_SCAN_PROFILE: "balanced"
+        run: |
+          set -e
+          python -u scripts/generate_aptfinder_db.py --refresh-priority --max-runtime-minutes 330
 
       - name: Run main nationwide DB collection
         if: steps.decide.outputs.phase == 'main'
@@ -119,14 +146,28 @@ jobs:
         run: |
           set -e
 
-          MAX_RUNTIME_MINUTES="${{ github.event.inputs.max_runtime_minutes }}"
           if [ -z "$MAX_RUNTIME_MINUTES" ]; then MAX_RUNTIME_MINUTES="330"; fi
+
+          # 이어받을 지역 그룹이 있으면 그 그룹을 유지한다. 새 회전은 6개 권역 그룹 중
+          # 날짜 기준 하나만 선택해 매일 전국 전체를 강제 재수집하지 않도록 한다.
+          REGION_GROUP=""
+          if [ -f "update_state.json" ]; then
+            SAVED_GROUP=$(python -c "import json; print(json.load(open('update_state.json', encoding='utf-8')).get('group',''))" 2>/dev/null || echo "")
+            case "$SAVED_GROUP" in
+              today|all|full|전국|0|1|2|3|4|5|6) REGION_GROUP="$SAVED_GROUP" ;;
+            esac
+          fi
+          if [ -z "$REGION_GROUP" ]; then
+            DAY_OF_YEAR=$(date -u +%j)
+            REGION_GROUP=$((10#$DAY_OF_YEAR % 6))
+          fi
 
           echo "PHASE=main"
           echo "MAX_RUNTIME_MINUTES=$MAX_RUNTIME_MINUTES"
+          echo "REGION_GROUP=$REGION_GROUP"
 
           python -u scripts/generate_aptfinder_db.py \
-            --region-group today \
+            --region-group "$REGION_GROUP" \
             --resume \
             --force \
             --max-runtime-minutes "$MAX_RUNTIME_MINUTES"
@@ -159,10 +200,13 @@ jobs:
 
             git config user.name "aptfinder-bot"
             git config user.email "aptfinder-bot@users.noreply.github.com"
-            git remote set-url origin https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
 
             # 존재하는 파일은 추가하고, Git에서 삭제된 추적 파일도 정상 반영합니다.
-            git add -A -- data metadata.json .aptfinder_phase.json
+            for item in data metadata.json .aptfinder_phase.json; do
+              if [ -e "$item" ] || git ls-files --error-unmatch "$item" >/dev/null 2>&1; then
+                git add -A -- "$item"
+              fi
+            done
             if [ -e "update_state.json" ] || git ls-files --error-unmatch update_state.json >/dev/null 2>&1; then
               git add -A -- update_state.json
             fi
@@ -227,6 +271,36 @@ jobs:
             exit 0
           else
             echo "No naver queue pending. Continue to repair queue."
+          fi
+
+          NAVER_DEEP_PENDING=0
+          if [ -f "data/_naver_queue.json" ]; then
+            NAVER_DEEP_PENDING=$(python -c "import json; print(len(json.load(open('data/_naver_queue.json', encoding='utf-8')).get('deepPending', [])))" 2>/dev/null || echo "0")
+          fi
+          echo "NAVER_DEEP_PENDING=$NAVER_DEEP_PENDING"
+
+          if [ "$NAVER_DEEP_PENDING" -gt 0 ]; then
+            python -u scripts/generate_aptfinder_db.py \
+              --naver-queue-only \
+              --naver-queue-mode deep \
+              --max-naver-queue-items 300 \
+              --max-runtime-minutes 100
+
+            NAVER_DEEP_LEFT=0
+            if [ -f "data/_naver_queue.json" ]; then
+              NAVER_DEEP_LEFT=$(python -c "import json; print(len(json.load(open('data/_naver_queue.json', encoding='utf-8')).get('deepPending', [])))" 2>/dev/null || echo "0")
+            fi
+            echo "NAVER_DEEP_LEFT=$NAVER_DEEP_LEFT"
+            if [ "$NAVER_DEEP_LEFT" -gt 0 ]; then
+              python -c "import json; from datetime import datetime; json.dump({'phase':'repair','updatedAt':datetime.now().strftime('%Y-%m-%d %H:%M:%S'),'reason':'naver_deep_queue_still_running'}, open('.aptfinder_phase.json','w',encoding='utf-8'), ensure_ascii=False, indent=2)"
+              save_progress
+              exit 0
+            fi
+
+            echo "Naver deep queue completed. Save before repair queue."
+            python -c "import json; from datetime import datetime; json.dump({'phase':'repair','updatedAt':datetime.now().strftime('%Y-%m-%d %H:%M:%S'),'reason':'naver_deep_queue_completed_wait_next_run'}, open('.aptfinder_phase.json','w',encoding='utf-8'), ensure_ascii=False, indent=2)"
+            save_progress
+            exit 0
           fi
 
           echo "Build repair queue."
@@ -350,19 +424,23 @@ jobs:
           retention-days: 7
 
       - name: Commit and push changes
+        if: always()
         run: |
           set -e
 
           git config user.name "aptfinder-bot"
           git config user.email "aptfinder-bot@users.noreply.github.com"
 
-          git remote set-url origin https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
 
           BRANCH="${GITHUB_REF_NAME}"
           echo "Current branch: $BRANCH"
 
           # 존재하는 파일은 추가하고, Git에서 삭제된 추적 파일도 정상 반영합니다.
-          git add -A -- data metadata.json .aptfinder_phase.json
+          for item in data metadata.json .aptfinder_phase.json; do
+            if [ -e "$item" ] || git ls-files --error-unmatch "$item" >/dev/null 2>&1; then
+              git add -A -- "$item"
+            fi
+          done
           if [ -e "update_state.json" ] || git ls-files --error-unmatch update_state.json >/dev/null 2>&1; then
             git add -A -- update_state.json
           fi
