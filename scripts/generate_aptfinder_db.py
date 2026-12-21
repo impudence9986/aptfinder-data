@@ -1,14 +1,7 @@
 # -*- coding: utf-8 -*-
 """
-AptFinder 전국/지역별 DB 생성기 - 주거단지 싹쓸이 후보확장 + 복수 전화번호 저장 버전
-
-핵심 변경:
-1) K-apt 밖의 아파트/오피스텔/주상복합/주거단지 후보를 브랜드명까지 확장해 싹쓸이 수집
-2) 오피스텔/주상복합/생활형숙박시설/관리사무소 후보 유지
-3) K-apt 번호가 있어도 카카오/네이버/네이버웹 번호를 추가 후보로 계속 수집
-4) phoneCandidates 배열 저장 + 기존 phone 필드는 대표번호로 유지
-5) 네이버 웹검색 스니펫에서 114On 등 전화번호 후보 추출
-6) 네이버부동산 관리사무소 번호는 단지명/주소/지역 맥락 검증 후 대표번호 후보로 반영
+AptFinder DB generator. Only publish a management phone bound to one
+structured provider record. Unsupported or conflicting records keep their address.
 """
 
 import argparse
@@ -16,11 +9,8 @@ import os
 import json
 import re
 import time
-import html
 from dataclasses import dataclass, asdict, field
 from pathlib import Path
-from difflib import SequenceMatcher
-from urllib.parse import quote
 from typing import Dict, List, Optional, Tuple
 
 import requests
@@ -34,23 +24,25 @@ NAVER_QUEUE_PATH = DATA_DIR / "_naver_queue.json"
 REPAIR_QUEUE_PATH = DATA_DIR / "_repair_queue.json"
 VERIFY_QUEUE_PATH = DATA_DIR / "_verify_queue.json"
 
-KAPT_LIST_URL = "https://apis.data.go.kr/1613000/AptListService3/getTotalAptList3"
-KAPT_DETAIL_URL = "https://apis.data.go.kr/1613000/AptBasisInfoServiceV4/getAphusBassInfoV4"
+# Ministry catalog 15057332 (national list), 15058453 (basic info).
+# The basic response supplies the office phone. The detailed facilities
+# operation, fax and operator fields are not telephone evidence.
+KAPT_LIST_URL = "https://apis.data.go.kr/1613000/AptListService4/getTotalAptList4"
+KAPT_DETAIL_URL = "https://apis.data.go.kr/1613000/AptBasisInfoServiceV6/getAphusBassInfoV6"
 
 KAKAO_KEYWORD_URL = "https://dapi.kakao.com/v2/local/search/keyword.json"
 KAKAO_ADDRESS_URL = "https://dapi.kakao.com/v2/local/search/address.json"
 NAVER_LOCAL_URL = "https://openapi.naver.com/v1/search/local.json"
-NAVER_WEB_URL = "https://openapi.naver.com/v1/search/webkr.json"
-NAVER_BLOG_URL = "https://openapi.naver.com/v1/search/blog.json"
-NAVER_CAFE_URL = "https://openapi.naver.com/v1/search/cafearticle.json"
 
-PHONE_RE = re.compile(r"(0\d{1,2})[\s\-.)]*(\d{3,4})[\s\-.(]*(\d{4})")
-
-NAVER_LAND_SEARCH_URL = "https://search.naver.com/search.naver"
-
-NAVER_LAND_MANAGEMENT_KEYWORDS = [
-    "관리사무소", "관리사무실", "관리소", "대표전화", "생활지원센터"
-]
+# A single landline field. Never pull a substring from a larger number or a snippet.
+PHONE_RE = re.compile(r"(02|0[3-6][1-5])[ .-]?([2-9][0-9]{2,3})[ .-]?([0-9]{4})")
+OFFICE_SUFFIX = re.compile(r"(관리사무소|관리사무실|관리실|관리소|생활지원센터)$")
+BAD_POI = re.compile(r"공인중개|중개사|중개업|부동산중개|분양|모델하우스|임대문의|상가|주차|경비|팩스|fax|입주지원|상담|전기차|충전|어린이집|경로당|노인정|상점|점포|관리업체|오피스텔매매|공사업|관리대행|청소|학원|편의점|병원|점검|카페|식당|음식점|음식점업|주민센터", re.I)
+OFFICE_REJECT_NAME = re.compile(r"부동산|고객센터|홈페이지|관리회사|임대사무소|매매|모집|지점|컨설팅|유통|전화번호|문의|홍보관")
+PROOF_TTL_MS = 90 * 86400 * 1000
+PRIORITY_CITIES = ("수원시", "오산시", "화성시")
+CONTACT_REJECT_NAME = re.compile(r"부동산|공인중개|중개사|분양|임대문의|상가|경비실|경로당|어린이집|주차장|대표전화|팩스|fax|모델하우스|방재실|입주지원", re.I)
+PHONE_PROVIDERS = {"KAPT": "공공데이터 K-apt", "KAKAO": "카카오 관리사무소", "NAVER": "네이버 지역 관리사무소"}
 
 REGION_PHONE_PREFIXES = {
     "서울특별시": ["02"],
@@ -214,6 +206,8 @@ class ComplexItem:
     lastReportedAt: int = 0
     addressQuality: str = ""
     sharedKey: str = ""
+    phoneProof: dict = field(default_factory=dict)
+    phoneConflict: bool = False
 
 
 def load_config() -> dict:
@@ -251,18 +245,30 @@ def clean_html(text: str) -> str:
     )
 
 
+def valid_kapt_code(value) -> bool:
+    # Match Android RegionSyncResolver.validCode before issuing details or publishing.
+    return isinstance(value, str) and value != "A00000000" and bool(re.fullmatch("A[0-9]{8}", value))
+
+
 def normalize_phone(value: str) -> str:
-    m = PHONE_RE.search(value or "")
-    if not m:
+    if not isinstance(value, str):
         return ""
-    return f"{m.group(1)}-{m.group(2)}-{m.group(3)}"
+    match = PHONE_RE.fullmatch(value.strip())
+    if not match:
+        return ""
+    area, local, sub = match.groups()
+    if not any(area in regions for regions in REGION_PHONE_PREFIXES.values()):
+        return ""
+    if len(set(local + sub)) == 1 or not (local + sub)[1:].strip("0"):
+        return ""
+    return f"{area}-{local}-{sub}"
 
 
-def extract_all_phones(value: str) -> List[str]:
-    out = []
-    for m in PHONE_RE.finditer(value or ""):
-        out.append(f"{m.group(1)}-{m.group(2)}-{m.group(3)}")
-    return list(dict.fromkeys(out))
+def atomic_json(path: Path, root: dict):
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    with tmp.open("w", encoding="utf-8") as f:
+        json.dump(root, f, ensure_ascii=False, indent=2)
+    tmp.replace(path)
 
 
 def region_slug(sido: str, sigungu: str) -> str:
@@ -360,15 +366,8 @@ class AptFinderGenerator:
         self.use_naver_during_generation = use_naver_during_generation
         self.max_naver_queue_items = 999999999
         self.debug_discovery = bool(debug_discovery)
-        self.kakao_phone_search_cache: Dict[str, List[str]] = {}
-        self.naver_land_phone_cache: Dict[str, List[str]] = {}
-        self.naver_land_headers = {
-            "User-Agent": "Mozilla/5.0 (Linux; Android 16; SM-S948N) AppleWebKit/537.36 "
-                          "(KHTML, like Gecko) Chrome/125.0.0.0 Mobile Safari/537.36",
-            "Accept": "text/html,application/json,*/*",
-            "Accept-Language": "ko-KR,ko;q=0.9,en-US;q=0.8",
-        }
-
+        self.poi_cache = {}
+        self._kapt_national = None
         # 전국 안정 수집 정책
         # fast/balanced: 전국 1회전 빠른 완주 우선
         # deep: 특정 지역 정밀 재수집용
@@ -446,7 +445,7 @@ class AptFinderGenerator:
             "category": category,
             "roadAddress": road,
             "jibunAddress": jibun,
-            "phone": phone,
+            "hasPhone": bool(phone),
         }
 
         if params:
@@ -500,7 +499,7 @@ class AptFinderGenerator:
 
         if self.looks_like_api_quota_limit(response.status_code, body_preview):
             raise QuotaStop(
-                f"{provider} 실제 API 사용 제한 감지: HTTP {response.status_code} / {body_preview[:300]}"
+                f"{provider} 실제 API 사용 제한 감지: HTTP {response.status_code}"
             )
 
         return response
@@ -809,6 +808,10 @@ class AptFinderGenerator:
             "울산": "울산광역시",
             "세종": "세종특별자치시",
             "경기": "경기도",
+            "강원도": "강원특별자치도",
+            "전라북도": "전북특별자치도",
+            "제주도": "제주특별자치도",
+            "세종시": "세종특별자치시",
             "강원": "강원특별자치도",
             "충북": "충청북도",
             "충남": "충청남도",
@@ -827,7 +830,7 @@ class AptFinderGenerator:
         value = value.replace("（", "(").replace("）", ")")
         value = value.replace("－", "-").replace("–", "-").replace("—", "-")
 
-        # 주소 병합 품질을 위해 동/번지 사이 공백 유무, 산 번지, 하이픈 번지를 같은 형태로 정규화한다.
+        # 표시 목록 정렬에만 사용한다. 단지 식별과 병합은 주소 필드별로 검증한다.
         value = re.sub(r"([가-힣0-9]+(?:동|읍|면))\s+산\s*(\d+)", r"\1산\2", value)
         value = re.sub(r"([가-힣0-9]+(?:동|읍|면))\s+(\d+)", r"\1\2", value)
         value = re.sub(r"(\d+)\s*-\s*(\d+)", r"\1-\2", value)
@@ -843,73 +846,170 @@ class AptFinderGenerator:
         for token in remove_tokens:
             value = value.replace(token, "")
 
-        # 안전 병합 정책:
-        # 단지명을 구분하는 장식어(센트럴/시티/파크/리버/레이크 등)는 절대 제거하지 않는다.
-        # 이름 유사도 병합을 약하게 만들기보다, 주소가 같은 경우에만 병합한다.
-
         value = re.sub(r"\s+", "", value)
         value = re.sub(r"[\-_.·,()\[\]/]", "", value)
         return value
 
+    @staticmethod
+    def _name_parts(name: str):
+        # Keep numerals, punctuation and qualifiers such as 더, 1차, 2단지.
+        value = re.sub(r"\s+", "", (name or "").strip(), flags=re.ASCII).lower()
+        value = OFFICE_SUFFIX.sub("", value)
+        match = re.search(r"(아파트|오피스텔|주상복합)$", value)
+        return (value[:match.start()], match[0]) if match else (value, "")
+
+    def _names_match(self, a: str, b: str) -> bool:
+        if CONTACT_REJECT_NAME.search(re.sub(r"\s+", "", a + "/" + b)):
+            return False
+        for label in (a,b):
+            if re.search(r"[\x00-\x1f<>;|]", label):
+                return False
+            cleaned = OFFICE_SUFFIX.sub("", re.sub(r"\s+", "", label))
+            if OFFICE_SUFFIX.search(cleaned):
+                return False
+        left, lt = self._name_parts(a)
+        if not re.search(r"[가-힣a-z]",left) or re.fullmatch(r"(?:[0-9]+(?:동|호|단지|차))+",left):
+            return False
+        right, rt = self._name_parts(b)
+        return bool(left and left == right and (not lt or not rt or lt == rt))
+
+    def _clean_kapt_address(self, raw: str, name: str) -> str:
+        m = re.fullmatch(r"(.+(?:로|길|동|리|가|읍|면)\s+(?:산\s*)?\d+(?:-\d+)?(?:번지)?)\s+(.+)", raw)
+        return m[1] if m and self._names_match(m[2], name) else raw
+
+    def _complete_partial_lot(self, road: str, lot: str, name: str, sido: str, city: str) -> str:
+        # A bare neighbourhood or an official "73- <building>" is not a lot
+        # number. Require an independent, unique structured address result.
+        # Never truncate "73-4", choose a sub-lot, or ignore a conflicting name.
+        road_key = self._address_key(road, sido, city, "road")
+        if not road_key or not self.is_target_address(lot, sido, city):
+            return ""
+        matched = re.fullmatch(
+            r"([^()\n,;]+(?:동|리|가|읍|면))(?: +([1-9][0-9]{0,4})-(?: +([^()\n,;]+))?)?", lot.strip())
+        if not matched or (matched[3] and not self._names_match(matched[3], name)):
+            return ""
+        expected = self._address_key(matched[1] + " " + (matched[2] or "1"), sido, city, "jibun")
+        if not expected:
+            return ""
+        resolved = self.kakao_address_search(road)
+        lot_value = resolved.get("jibunAddress", "")
+        if road_key != self._address_key(resolved.get("roadAddress", ""), sido, city, "road"):
+            return ""
+        result = self._address_key(lot_value, sido, city, "jibun")
+        if not result or result.rsplit("|",1)[0] != expected.rsplit("|",1)[0]:
+            return ""
+        if matched[2] and expected != result:
+            return ""
+        return lot_value
+
+    def _address_key(self, address: str, sido: str, city: str, kind: str) -> str:
+        # Validate the full local government prefix and parse only one building/lot.
+        # Do not conflate 47, 47-2, 47-20 and 472, or 산 12 and 12.
+        if (not self.is_target_address(address, sido, city) or len(address) > 170
+                or re.search(r"[\r\n]|[^\S \t]", address)):
+            return ""
+        # A redundant "세종시" token must not be silently equated with an omitted city.
+        if sido == "세종특별자치시" and address.strip().removeprefix("대한민국 ").split()[1] == "세종시":
+            return ""
+        words = address.strip().removeprefix("대한민국 ").split()
+        words.pop(0)
+        if sido != "세종특별자치시" or words[0] == "세종시":
+            words.pop(0)
+        rest = " ".join(words)
+        district = r"(?:(?:[가-힣0-9]+구) )?(?:(?:[가-힣0-9]+[읍면]) )?"
+        street = r"[가-힣A-Za-z0-9.·]+(?:로|길)"
+        lot = r"[가-힣0-9.·]+(?:동|리|가|읍|면)"
+        core = street if kind == "road" else lot
+        number = (r"(?:산 ?)?" if kind == "jibun" else "") + r"[1-9][0-9]{0,4}(?: *- *[1-9][0-9]{0,4})?"
+        match = re.fullmatch(
+            rf"({district}{core}) +({number})(?:번지)?(?: *\([^()\n]+\))?", rest
+        )
+        if not match or re.fullmatch(r"[0-9]+동", match[1].split()[-1]):
+            return ""
+        tail = rest[match.end(2):]
+        # A parenthesis can hide a second lot, including a bare number or comma-separated lot.
+        # Strip only unambiguous phase labels before checking for an embedded address.
+        if "(" in tail:
+            label = re.sub(r"(?<![\d-])\d{1,2}\s*(?:단지|차)(?!\d)", "", tail)
+            if re.search(r"\d", label):
+                return ""
+        if re.search(r"(?:길|로|동|가|읍|면|리)\s*(?:산\s*)?\d|^[, ]*[-0-9]|(?:외\s*\d+)|\d+\s*필지", tail):
+            return ""
+        return f"{sido}|{city}|{kind}|{match[1]}|{match[2].replace(' ', '')}"
+
+    def _address_pair(self, row, road: str, jibun: str):
+        keys = []
+        # Compare districts and annotations across *both* candidate and original.
+        # A shared road alone cannot cancel a different explicit dong or gu.
+        districts, locations = set(), set()
+        for value in (row.roadAddress, row.jibunAddress, road, jibun):
+            if not value:
+                continue
+            basis = value.partition("(")[0].strip().removeprefix("대한민국 ")
+            pieces = basis.split()
+            if len(pieces) >= 5 and pieces[2].endswith("구"):
+                districts.add(pieces[2])
+            lot = re.search(r"(?:^| )([가-힣0-9.·]+(?:동|리|가|읍|면)) +(?:산 *)?[0-9]+(?: *- *[0-9]+)?(?:번지)?$", basis)
+            if lot:
+                locations.add(lot[1])
+            extra = re.search(r"\(([^(),]+)(?:,|\))", value)
+            if extra:
+                locations.add(extra[1].strip())
+        if len(districts) > 1 or len(locations) > 1:
+            return ()
+        for kind, raw in (("road", road), ("jibun", jibun)):
+            if raw and "(" in raw:
+                desc = re.search(r"\(([^()]+)\)\s*$", raw)
+                if not desc:
+                    return ()
+                fields = [s.strip() for s in desc[1].split(",")]
+                if len(fields) > 2 or not re.fullmatch(r"[가-힣]{1,15}(?:동|리|읍|면|가)", fields[0]):
+                    return ()
+                if len(fields) == 2 and not self._names_match(fields[1], row.name):
+                    return ()
+            key = self._address_key(raw, row.sido, row.city, kind) if raw else ""
+            if raw and not key:
+                return ()
+            keys.append(key)
+        # Road and lot must have the same administrative chain, including
+        # townships even when one of the records names only a road.
+        regions = {tuple(key.split("|")[3].split(" ")[:-1]) for key in keys if key}
+        if len(regions) > 1:
+            return ()
+        return tuple(keys) if any(keys) else ()
+
+    def _row_pair(self, row):
+        keys = self._address_pair(row, row.roadAddress, row.jibunAddress)
+        if not keys:
+            return ()
+        for line in (row.address or "").splitlines():
+            line = line.strip()
+            if line and line not in (row.roadAddress, row.jibunAddress):
+                return ()
+        return keys
+
+    @staticmethod
+    def _pairs_match(left, right):
+        if not left or not right:
+            return False
+        shared = [(x, y) for x, y in zip(left, right) if x and y]
+        return bool(shared and all(x == y for x, y in shared))
+
     def make_shared_key(self, item: ComplexItem) -> str:
-        parts = [item.sido, item.city, item.name]
-        return "_".join([self.normalize_for_key(x) for x in parts if self.normalize_for_key(x)])[:180]
-
-    def _strict_address_keys_for_merge(self, item: ComplexItem) -> List[str]:
-        """
-        안전 병합용 주소 키.
-        - 지번 주소가 같으면 같은 카드
-        - 도로명 주소가 같으면 같은 카드
-        - 주소가 없거나 약하면 이름만으로는 병합하지 않는다.
-        """
-        keys: List[str] = []
-
-        sido_key = self.normalize_for_key(item.sido)
-        city_key = self.normalize_for_key(item.city)
-
-        road = (item.roadAddress or "").strip()
-        jibun = (item.jibunAddress or "").strip()
-
-        # address 필드에 도로명/지번이 줄바꿈으로 들어있는 경우 보조 추출
-        if item.address:
-            for line in [x.strip() for x in str(item.address).splitlines() if x.strip()]:
-                if not road and re.search(r"(로|길)\s*\d", line):
-                    road = line
-                if not jibun and re.search(r"(동|읍|면)\s*(산\s*)?\d", line):
-                    jibun = line
-
-        road_key = self.normalize_for_key(road)
-        jibun_key = self.normalize_for_key(jibun)
-
-        if jibun_key:
-            keys.append(f"{sido_key}_{city_key}_jibun_{jibun_key}")
-        if road_key:
-            keys.append(f"{sido_key}_{city_key}_road_{road_key}")
-
-        return list(dict.fromkeys([k for k in keys if k.strip("_")]))
+        parts = [item.sido, item.city, item.kaptCode, item.name, item.type,
+                 item.roadAddress, item.jibunAddress, item.address]
+        return "v16:" + json.dumps(parts, ensure_ascii=False, separators=(",", ":"))
 
     def make_merge_key(self, item: ComplexItem) -> str:
-        keys = self._strict_address_keys_for_merge(item)
-        if keys:
-            return f"addr:{keys[0]}"
-
-        code = (item.kaptCode or "").strip()
-        if code:
-            return f"kapt:{code}"
-
-        # 주소가 없으면 이름으로 병합하지 않는다. 같은 이름이어도 다른 단지일 수 있다.
-        name_key = self.normalize_for_key(item.name)
-        sido_key = self.normalize_for_key(item.sido)
-        city_key = self.normalize_for_key(item.city)
-        type_key = self.normalize_for_key(item.type)
-        return f"noaddr:{sido_key}_{city_key}_{name_key}_{type_key}_{id(item)}"
+        # Preliminary de-duplication may not discard evidence of a conflict.
+        return self.make_shared_key(item) + "|" + (item.phone or "") + "|" + str(item.phoneConflict)
 
     def build_dual_address(self, road: str, jibun: str, fallback: str = "") -> str:
         road = (road or "").strip()
         jibun = (jibun or "").strip()
         fallback = (fallback or "").strip()
 
-        if road and jibun and self.normalize_for_key(road) != self.normalize_for_key(jibun):
+        if road and jibun and road != jibun:
             return f"{road}\n{jibun}"
         if road:
             return road
@@ -917,273 +1017,93 @@ class AptFinderGenerator:
             return jibun
         return fallback
 
-    def normalize_source_label(self, source: str) -> str:
-        text = source or ""
-
-        if "K-apt" in text or "공공데이터" in text:
-            return "K-apt"
-        if "네이버부동산" in text or "네이버 부동산" in text or "NaverLand" in text or "naver_land" in text:
-            return "네이버부동산"
-        if "114On" in text or "114" in text:
-            return "114On"
-        if "카카오" in text:
-            return "카카오"
-        if "네이버 Local" in text or "네이버 장소" in text or "네이버 전화" in text:
-            return "네이버"
-        if "네이버 웹" in text or "네이버 블로그" in text or "네이버 카페" in text:
-            return "네이버"
-        if "사용자" in text or "제보" in text:
-            return "사용자제보"
-        if "기존" in text:
-            return "기존"
-
-        return text.strip() or "기타"
-
-    def add_phone_candidate(self, item: ComplexItem, phone: str, source: str, score: int, keyword: str = "") -> bool:
-        phone = normalize_phone(phone)
-        if not phone:
+    def _proof_valid(self, item: ComplexItem, proof: dict) -> bool:
+        if not isinstance(proof, dict) or type(proof.get("version")) is not int or proof["version"] != 1 or item.phoneConflict:
             return False
+        fields = ("kind", "number", "code", "name", "roadAddress", "jibunAddress")
+        if not all(isinstance(proof.get(k), str) for k in fields):
+            return False
+        kind = proof["kind"]
+        if kind not in PHONE_PROVIDERS:
+            return False
+        stamp = proof.get("observedAt")
+        if type(stamp) is not int or not 0 <= int(time.time() * 1000) - stamp <= PROOF_TTL_MS:
+            return False
+        phone = normalize_phone(proof["number"])
+        if not phone or phone != proof["number"] or phone.split("-")[0] not in REGION_PHONE_PREFIXES.get(item.sido, []):
+            return False
+        # Negative evidence only. A10026806, msriverviewxi.com. This never supplies a phone.
+        if phone == "031-792-9620" and (item.city != "하남시" or
+                not self._names_match(item.name, "미사강변리버뷰자이") or
+                (item.kaptCode and item.kaptCode != "A10026806") or
+                (kind == "KAPT" and proof["code"] != "A10026806")):
+            return False
+        if any(c in proof["name"] for c in ("\n", "\r", "|", ";", "<", ">")):
+            return False
+        if len(self._name_parts(item.name)[0]) < 2 or not self._names_match(item.name, proof["name"]):
+            return False
+        for label in (item.name, proof["name"]):
+            _, explicit_type = self._name_parts(label)
+            if explicit_type and item.type in ("아파트", "오피스텔", "주상복합") and explicit_type != item.type:
+                return False
+        if kind == "KAPT":
+            if not valid_kapt_code(item.kaptCode) or proof["code"] != item.kaptCode or item.type == "오피스텔":
+                return False
+        else:
+            name = re.sub(r"\s+", "", proof["name"])
+            if not isinstance(proof.get("category", ""), str):
+                return False
+            category = re.sub(r"\s+", "", proof.get("category", ""))
+            if re.search(r"중개|임대업|부동산업|운영업|방재실|대행|콜센터|학교|은행|택배", category):
+                return False
+            if any(t in category and t != item.type for t in ("아파트","오피스텔","주상복합")):
+                return False
+            if not OFFICE_SUFFIX.search(name) or len(self._name_parts(name)[0]) < 2:
+                return False
+            if BAD_POI.search(name + " " + category) or OFFICE_REJECT_NAME.search(name) or self.is_trash_place(name):
+                return False
+            if category and not re.search(r"아파트|오피스텔|주상복합|주거시설|주택관리|관리사무|관리소|공동주택|건물관리", category):
+                return False
+        return self._pairs_match(self._row_pair(item), self._address_pair(item, proof["roadAddress"], proof["jibunAddress"]))
 
-        source_label = self.normalize_source_label(source)
-
-        if not isinstance(item.phoneCandidates, list):
-            item.phoneCandidates = []
-        if not isinstance(item.phones, list):
-            item.phones = []
-
-        target = None
-
-        for c in item.phoneCandidates:
-            if c.get("number") == phone:
-                target = c
-                break
-
-        if target is None:
-            target = {
-                "number": phone,
-                "score": int(score),
-                "source": source_label,
-                "keyword": keyword[:120],
-                "sourceCounts": {},
-                "sourceDetails": {},
-            }
-            item.phoneCandidates.append(target)
-
-        source_counts = target.get("sourceCounts")
-        if not isinstance(source_counts, dict):
-            source_counts = {}
-
-        source_details = target.get("sourceDetails")
-        if not isinstance(source_details, dict):
-            source_details = {}
-
-        source_counts[source_label] = int(source_counts.get(source_label) or 0) + 1
-
-        detail_key = source.strip() or source_label
-        source_details[detail_key] = int(source_details.get(detail_key) or 0) + 1
-
-        target["sourceCounts"] = source_counts
-        target["sourceDetails"] = source_details
-
-        existing_source = target.get("source", "")
-        if source_label and source_label not in existing_source:
-            target["source"] = f"{existing_source}, {source_label}".strip(", ")
-        elif not existing_source:
-            target["source"] = source_label
-
-        old_keyword = target.get("keyword", "")
-        if keyword and keyword not in old_keyword:
-            joined_keyword = f"{old_keyword}, {keyword}".strip(", ")
-            target["keyword"] = joined_keyword[:180]
-
-        base_score = max(int(target.get("score") or 0), int(score))
-
-        source_bonus = 0
-        if source_counts.get("K-apt", 0) > 0:
-            source_bonus += 8
-        if source_counts.get("네이버부동산", 0) > 0:
-            source_bonus += 7
-        if source_counts.get("114On", 0) > 0:
-            source_bonus += 6
-        if source_counts.get("카카오", 0) > 0:
-            source_bonus += 3
-        if source_counts.get("네이버", 0) > 0:
-            source_bonus += 2
-        if source_counts.get("사용자제보", 0) > 0:
-            source_bonus += 10
-
-        repeat_bonus = min(15, max(0, sum(int(v) for v in source_counts.values()) - 1) * 3)
-        diversity_bonus = min(12, max(0, len([k for k, v in source_counts.items() if int(v) > 0]) - 1) * 4)
-
-        final_score = min(100, base_score + source_bonus + repeat_bonus + diversity_bonus)
-        target["score"] = final_score
-
-        if phone not in item.phones:
-            item.phones.append(phone)
-
+    def _accept_proof(self, item, proof):
+        if not self._proof_valid(item, proof):
+            return False
+        existing = item.phoneProof
+        if self._proof_valid(item, existing):
+            # A road-only target may have two proof records with the same
+            # number but explicitly different lot numbers (or vice versa).
+            previous = self._address_pair(item, existing["roadAddress"], existing["jibunAddress"])
+            incoming = self._address_pair(item, proof["roadAddress"], proof["jibunAddress"])
+            disagreement = any(a and b and a != b for a, b in zip(previous, incoming))
+            if existing["number"] != proof["number"] or disagreement:
+                item.phoneConflict = True
+                self.finalize_phone_fields(item)
+                return False
+            if existing["kind"] == "KAPT" and proof["kind"] != "KAPT":
+                return True
+        item.phoneProof = dict(proof)
         self.finalize_phone_fields(item)
         return True
 
     def finalize_phone_fields(self, item: ComplexItem) -> ComplexItem:
-        """전화번호 후보를 정규화한다.
-
-        중요: 이 함수는 몇 번 호출해도 결과가 같아야 한다(idempotent).
-        기존 저장값을 다시 더하거나 verifiedAt 요약문을 새 출처로 재투입하지 않는다.
-        """
-        by_number: Dict[str, dict] = {}
-
-        def clean_count_map(value: object, max_keys: int = 32) -> dict:
-            if not isinstance(value, dict):
-                return {}
-            out = {}
-            for raw_key, raw_value in list(value.items())[:max_keys]:
-                key = str(raw_key or "").strip()[:120]
-                if not key:
-                    continue
-                try:
-                    count = max(0, min(9999, int(raw_value or 0)))
-                except Exception:
-                    count = 0
-                if count > 0:
-                    out[key] = count
-            return out
-
-        def merge_text_values(old_text: str, new_text: str, max_len: int) -> str:
-            parts = []
-            for source_text in (old_text or "", new_text or ""):
-                for part in str(source_text).split(","):
-                    part = part.strip()
-                    if part and part not in parts:
-                        parts.append(part)
-            return ", ".join(parts)[:max_len]
-
-        # 저장된 phoneCandidates를 유일한 기준으로 먼저 정리한다.
-        for raw in item.phoneCandidates or []:
-            if not isinstance(raw, dict):
-                continue
-            p = normalize_phone(raw.get("number", ""))
-            if not p:
-                continue
-
-            source = str(raw.get("source", "") or "")[:240]
-            keyword = str(raw.get("keyword", "") or "")[:180]
-            counts = clean_count_map(raw.get("sourceCounts"))
-            details = clean_count_map(raw.get("sourceDetails"))
-
-            if not counts and source:
-                for part in source.split(","):
-                    label = self.normalize_source_label(part.strip())
-                    if label:
-                        counts[label] = max(1, int(counts.get(label) or 0))
-            if not details and source:
-                details[source[:120]] = 1
-
-            incoming = {
-                "number": p,
-                "score": max(0, min(100, int(raw.get("score") or 0))),
-                "source": source,
-                "keyword": keyword,
-                "sourceCounts": counts,
-                "sourceDetails": details,
-            }
-            old = by_number.get(p)
-            if old is None:
-                by_number[p] = incoming
-                continue
-
-            old["score"] = max(int(old.get("score") or 0), incoming["score"])
-            old["source"] = merge_text_values(old.get("source", ""), source, 240)
-            old["keyword"] = merge_text_values(old.get("keyword", ""), keyword, 180)
-
-            # 같은 저장 데이터를 다시 정리하는 과정이므로 합산이 아니라 최댓값을 사용한다.
-            old_counts = old.get("sourceCounts") if isinstance(old.get("sourceCounts"), dict) else {}
-            for k, v in counts.items():
-                old_counts[k] = max(int(old_counts.get(k) or 0), int(v or 0))
-            old["sourceCounts"] = old_counts
-
-            old_details = old.get("sourceDetails") if isinstance(old.get("sourceDetails"), dict) else {}
-            for k, v in details.items():
-                old_details[k] = max(int(old_details.get(k) or 0), int(v or 0))
-            old["sourceDetails"] = old_details
-
-        # 대표번호가 후보 목록에 아예 없을 때만 1회 보존한다.
-        representative = normalize_phone(item.phone)
-        if representative and representative not in by_number:
-            source_text = (item.source or "기존").strip()[:120]
-            label = self.normalize_source_label(source_text)
-            by_number[representative] = {
-                "number": representative,
-                "score": max(0, min(100, int(item.confidenceScore or 50))),
-                "source": source_text,
-                "keyword": "",
-                "sourceCounts": {label: 1} if label else {"기존": 1},
-                "sourceDetails": {source_text: 1} if source_text else {"기존": 1},
-            }
-
-        def recalc_score(c: dict) -> int:
-            counts = c.get("sourceCounts") if isinstance(c.get("sourceCounts"), dict) else {}
-            base = max(0, min(100, int(c.get("score") or 0)))
-            source_base = 0
-            if counts.get("K-apt", 0) > 0: source_base = max(source_base, 100)
-            if counts.get("사용자제보", 0) > 0: source_base = max(source_base, 98)
-            if counts.get("네이버부동산", 0) > 0: source_base = max(source_base, 95)
-            if counts.get("114On", 0) > 0: source_base = max(source_base, 85)
-            if counts.get("카카오", 0) > 0: source_base = max(source_base, 60)
-            if counts.get("네이버", 0) > 0: source_base = max(source_base, 40)
-            if counts.get("기존", 0) > 0: source_base = max(source_base, 35)
-            total_hits = sum(max(0, int(v or 0)) for v in counts.values())
-            repeat_bonus = min(8, max(0, total_hits - 1) * 2)
-            diversity_bonus = min(6, max(0, len([v for v in counts.values() if int(v or 0) > 0]) - 1) * 3)
-            return min(100, max(base, source_base) + repeat_bonus + diversity_bonus)
-
-        def source_priority(c: dict) -> int:
-            counts = c.get("sourceCounts") if isinstance(c.get("sourceCounts"), dict) else {}
-            for label, priority in (("K-apt", 60), ("사용자제보", 55), ("네이버부동산", 50), ("114On", 40), ("카카오", 30), ("네이버", 20)):
-                if counts.get(label, 0) > 0:
-                    return priority
-            return 0
-
-        candidates = list(by_number.values())
-        order = ["K-apt", "네이버부동산", "114On", "카카오", "네이버", "사용자제보", "기존", "기타"]
-        for c in candidates:
-            c["score"] = recalc_score(c)
-            counts = c.get("sourceCounts") if isinstance(c.get("sourceCounts"), dict) else {}
-            summary = []
-            for label in order:
-                count = int(counts.get(label) or 0)
-                if count > 0:
-                    summary.append(f"{label} {count}회")
-            for label, raw_count in counts.items():
-                if label in order:
-                    continue
-                count = int(raw_count or 0)
-                if count > 0:
-                    summary.append(f"{label} {count}회")
-            c["sourceSummary"] = " · ".join(summary)[:240]
-
-        candidates.sort(key=lambda c: (
-            int(c.get("score") or 0),
-            source_priority(c),
-            sum(int(v or 0) for v in (c.get("sourceCounts") or {}).values()) if isinstance(c.get("sourceCounts"), dict) else 0,
-        ), reverse=True)
-
-        item.phoneCandidates = candidates[:20]
-        item.phones = [c["number"] for c in item.phoneCandidates]
-        if item.phoneCandidates:
-            best = item.phoneCandidates[0]
-            item.phone = best["number"]
-            item.phoneStatus = "CONFIRMED" if int(best.get("score") or 0) >= 85 else "CANDIDATE"
-            item.confidenceScore = int(best.get("score") or 0)
-            # verifiedAt에는 요약문을 재귀적으로 넣지 않고 실제 검증 표지만 유지한다.
-            if not item.verifiedAt or "회" in item.verifiedAt or "·" in item.verifiedAt:
-                item.verifiedAt = now_text()
-        else:
-            item.phone = ""
-            item.phones = []
-            item.phoneCandidates = []
-            item.phoneStatus = "UNKNOWN"
-            item.confidenceScore = 0
-
+        # Rebuild every legacy representation from one proof. Labels, prior scores,
+        # shared reports and numbers found near a search term are never proof.
+        item.phone, item.phones, item.phoneCandidates = "", [], []
+        item.phoneStatus = "UNKNOWN"
+        item.confidenceScore = 0
+        item.verifiedAt = ""
+        if not self._proof_valid(item, item.phoneProof):
+            item.phoneProof = {}
+            return item
+        proof = item.phoneProof
+        label = PHONE_PROVIDERS[proof["kind"]]
+        item.phone = proof["number"]
+        item.phones = [item.phone]
+        item.phoneCandidates = [{"number": item.phone, "source": label, "sourceCounts": {label: 1},
+                                 "hitCount": 1, "score": 0}]
+        item.verifiedAt = label
+        item.phoneStatus = "CONFIRMED"
         return item
 
     def kakao_address_search(self, query: str) -> dict:
@@ -1191,7 +1111,7 @@ class AptFinderGenerator:
         if not query:
             return {}
 
-        cache_key = self.normalize_for_key(query)
+        cache_key = query
         if cache_key in self.address_cache:
             return self.address_cache[cache_key]
 
@@ -1203,8 +1123,10 @@ class AptFinderGenerator:
                 timeout=20,
             )
             r.raise_for_status()
-            docs = r.json().get("documents", [])
-            if not docs:
+            payload = r.json()
+            docs = payload.get("documents", [])
+            meta = payload.get("meta") or {}
+            if len(docs) != 1 or int(meta.get("total_count", 1)) != 1 or meta.get("is_end") is False:
                 self.address_cache[cache_key] = {}
                 return {}
 
@@ -1229,628 +1151,19 @@ class AptFinderGenerator:
             self.address_cache[cache_key] = {}
             return {}
 
-    def is_weak_address(self, address: str) -> bool:
-        text = (address or "").strip()
-        if not text:
-            return True
-
-        one_line = re.sub(r"\s+", " ", text).strip()
-
-        if re.search(r"(로|길)\s*\d", one_line):
-            return False
-
-        if re.search(r"(동|읍|면)\s*\d", one_line):
-            return False
-
-        if re.search(r"(동|읍|면)\s*산\s*\d", one_line):
-            return False
-
-        if re.search(r"(동|읍|면)$", one_line):
-            return True
-
-        parts = one_line.split()
-        if len(parts) <= 3 and re.search(r"(동|읍|면)$", one_line):
-            return True
-
-        return False
-
-    def clean_complex_name_for_query(self, name: str) -> str:
-        text = (name or "").strip()
-        text = re.sub(r"\s+", " ", text)
-        for token in ["아파트", "오피스텔", "주상복합", "생활형숙박시설", "관리사무소", "관리실", "관리단"]:
-            text = text.replace(token, "")
-        return text.strip()
-
-    def address_score(self, road: str, jibun: str, sido: str, sigungu: str, name: str = "") -> int:
-        road = (road or "").strip()
-        jibun = (jibun or "").strip()
-        display = self.build_dual_address(road, jibun, "")
-
-        if not display:
-            return 0
-
-        if not self.is_target_address(display, sido, sigungu):
-            return 0
-
-        score = 10
-
-        if road:
-            score += 30
-        if jibun:
-            score += 30
-
-        if road and re.search(r"(로|길)\s*\d", road):
-            score += 25
-
-        if jibun and re.search(r"(동|읍|면)\s*(산\s*)?\d", jibun):
-            score += 25
-
-        if not self.is_weak_address(display):
-            score += 25
-        else:
-            score -= 35
-
-        name_key = self.normalize_for_key(name)
-        display_key = self.normalize_for_key(display)
-
-        if name_key and name_key in display_key:
-            score += 10
-
-        return score
-
-    def kakao_keyword_address_search(self, query: str, sido: str, sigungu: str, name: str = "") -> dict:
-        query = (query or "").strip()
-        if not query:
-            return {}
-
-        if self.is_address_like_keyword(query):
-            result = self.kakao_address_search(query)
-            road = result.get("roadAddress", "")
-            jibun = result.get("jibunAddress", "")
-            score = self.address_score(road, jibun, sido, sigungu, name)
-            if score >= 45:
-                return {**result, "score": score}
-            return {}
-
-        try:
-            r = self.kakao_get(
-                KAKAO_KEYWORD_URL,
-                headers=self.kakao_headers,
-                params=self.kakao_keyword_params(query, sido, sigungu, page=1, size=15),
-                timeout=20,
-            )
-
-            if r.status_code == 400:
-                if self.debug_discovery or self.should_debug_keyword(query):
-                    print(f"  카카오 장소주소검색 400 스킵: {query[:80]}")
-                return {}
-
-            r.raise_for_status()
-
-            docs = r.json().get("documents", [])
-            best = {}
-            best_score = 0
-
-            for p in docs:
-                road = (p.get("road_address_name") or "").strip()
-                jibun = (p.get("address_name") or "").strip()
-                place_name = (p.get("place_name") or "").strip()
-                category = (p.get("category_name") or "").strip()
-
-                text = f"{place_name} {category} {road} {jibun}"
-
-                if self.is_trash_place(text):
-                    continue
-
-                display = self.build_dual_address(road, jibun, "")
-                if not self.is_target_address(display, sido, sigungu):
-                    continue
-
-                score = self.address_score(road, jibun, sido, sigungu, name)
-
-                name_key = self.normalize_for_key(name)
-                place_key = self.normalize_for_key(place_name)
-
-                if name_key and place_key:
-                    if name_key == place_key:
-                        score += 30
-                    elif name_key in place_key or place_key in name_key:
-                        score += 20
-
-                if any(x in text for x in ["아파트", "오피스텔", "주상복합", "생활형숙박시설", "관리사무소", "관리실"]):
-                    score += 10
-
-                if score > best_score:
-                    best_score = score
-                    best = {
-                        "roadAddress": road,
-                        "jibunAddress": jibun,
-                        "sido": sido,
-                        "cityRaw": sigungu,
-                        "dong": self.extract_dong(jibun or road),
-                        "score": score,
-                    }
-
-            return best if best_score >= 45 else {}
-
-        except QuotaStop:
-            raise
-        except Exception as e:
-            if self.debug_discovery or self.should_debug_keyword(query):
-                print(f"  카카오 장소주소검색 실패: {query} / {e}")
-            return {}
-
-    def naver_local_address_search(self, query: str, sido: str, sigungu: str, name: str = "") -> dict:
-        query = (query or "").strip()
-        if not query:
-            return {}
-
-        try:
-            r = self.naver_get(
-                NAVER_LOCAL_URL,
-                headers=self.naver_headers,
-                params={"query": query, "display": 10, "start": 1},
-                timeout=20,
-            )
-            r.raise_for_status()
-
-            items = r.json().get("items", [])
-            best = {}
-            best_score = 0
-
-            for p in items:
-                place_name = clean_html(p.get("title", ""))
-                road = (p.get("roadAddress") or "").strip()
-                jibun = (p.get("address") or "").strip()
-                category = (p.get("category") or "").strip()
-
-                text = f"{place_name} {category} {road} {jibun}"
-
-                if self.is_trash_place(text):
-                    continue
-
-                display = self.build_dual_address(road, jibun, "")
-                if not self.is_target_address(display, sido, sigungu):
-                    continue
-
-                score = self.address_score(road, jibun, sido, sigungu, name)
-
-                name_key = self.normalize_for_key(name)
-                place_key = self.normalize_for_key(place_name)
-
-                if name_key and place_key:
-                    if name_key == place_key:
-                        score += 30
-                    elif name_key in place_key or place_key in name_key:
-                        score += 20
-
-                if any(x in text for x in ["아파트", "오피스텔", "주상복합", "생활형숙박시설", "관리사무소", "관리실"]):
-                    score += 10
-
-                if score > best_score:
-                    best_score = score
-                    best = {
-                        "roadAddress": road,
-                        "jibunAddress": jibun,
-                        "sido": sido,
-                        "cityRaw": sigungu,
-                        "dong": self.extract_dong(jibun or road),
-                        "score": score,
-                    }
-
-            return best if best_score >= 45 else {}
-
-        except QuotaStop:
-            raise
-        except Exception as e:
-            print(f"  네이버 Local 주소검색 실패: {query} / {e}")
-            return {}
-
-    def build_address_queries(self, raw_address: str, name: str, sido: str, sigungu: str) -> List[str]:
-        raw_address = (raw_address or "").strip()
-        name = (name or "").strip()
-        clean_name = self.clean_complex_name_for_query(name)
-
-        queries = []
-        weak = self.is_weak_address(raw_address)
-
-        if name:
-            queries.extend([
-                f"{sido} {sigungu} {name}",
-                f"{sido} {sigungu} {name} 아파트",
-                f"{sido} {sigungu} {name} 관리사무소",
-            ])
-
-        if clean_name and clean_name != name:
-            queries.extend([
-                f"{sido} {sigungu} {clean_name}",
-                f"{sido} {sigungu} {clean_name} 아파트",
-                f"{sido} {sigungu} {clean_name} 관리사무소",
-            ])
-
-        if raw_address and not weak:
-            queries.insert(0, raw_address)
-            if name:
-                queries.append(f"{raw_address} {name}".strip())
-        elif raw_address:
-            if name:
-                queries.append(f"{sido} {sigungu} {name} {raw_address}")
-            queries.append(raw_address)
-
-        return list(dict.fromkeys([q.strip() for q in queries if q.strip()]))
-
-    def complete_dual_address(
-        self,
-        road: str,
-        jibun: str,
-        raw_address: str,
-        name: str,
-        sido: str,
-        sigungu: str
-    ) -> Tuple[str, str]:
-        road = (road or "").strip()
-        jibun = (jibun or "").strip()
-        raw_address = (raw_address or "").strip()
-        name = (name or "").strip()
-
-        if road and jibun:
-            return road, jibun
-
-        queries = []
-
-        if road:
-            queries.extend([road, f"{road} {name}".strip(), f"{sido} {sigungu} {road}".strip()])
-
-        if jibun:
-            queries.extend([jibun, f"{jibun} {name}".strip(), f"{sido} {sigungu} {jibun}".strip()])
-
-        if raw_address:
-            queries.extend([raw_address, f"{raw_address} {name}".strip()])
-
-        if name:
-            clean_name = self.clean_complex_name_for_query(name)
-            queries.extend([
-                f"{sido} {sigungu} {name}".strip(),
-                f"{sido} {sigungu} {name} 아파트".strip(),
-                f"{sido} {sigungu} {name} 관리사무소".strip(),
-            ])
-            if clean_name and clean_name != name:
-                queries.extend([
-                    f"{sido} {sigungu} {clean_name}".strip(),
-                    f"{sido} {sigungu} {clean_name} 아파트".strip(),
-                    f"{sido} {sigungu} {clean_name} 관리사무소".strip(),
-                ])
-
-        queries = list(dict.fromkeys([q for q in queries if q]))
-
-        def accept_candidate(candidate_road: str, candidate_jibun: str) -> bool:
-            display = self.build_dual_address(candidate_road, candidate_jibun, "")
-            if not display:
-                return False
-            if not self.is_target_address(display, sido, sigungu):
-                return False
-            return True
-
-        def merge_candidate(candidate: dict) -> bool:
-            nonlocal road, jibun
-
-            candidate_road = (candidate.get("roadAddress") or "").strip()
-            candidate_jibun = (candidate.get("jibunAddress") or "").strip()
-
-            if not accept_candidate(candidate_road, candidate_jibun):
-                return False
-
-            changed = False
-
-            if not road and candidate_road:
-                road = candidate_road
-                changed = True
-
-            if not jibun and candidate_jibun:
-                jibun = candidate_jibun
-                changed = True
-
-            return changed
-
-        if self.use_naver_during_generation:
-            for q in queries:
-                if road and jibun:
-                    break
-                candidate = self.naver_local_address_search(q, sido, sigungu, name)
-                if merge_candidate(candidate) and road and jibun:
-                    break
-                time.sleep(0.05)
-
-        for q in queries:
-            if road and jibun:
-                break
-            candidate = self.kakao_keyword_address_search(q, sido, sigungu, name)
-            if merge_candidate(candidate) and road and jibun:
-                break
-            time.sleep(0.05)
-
-        for q in queries:
-            if road and jibun:
-                break
-            candidate = self.kakao_address_search(q)
-            if merge_candidate(candidate) and road and jibun:
-                break
-            time.sleep(0.05)
-
-        return road, jibun
-
-    def resolve_dual_address(self, raw_address: str, name: str, sido: str, sigungu: str) -> Tuple[str, str, str, str, str, str]:
-        raw_address = (raw_address or "").strip()
-        name = (name or "").strip()
-
-        queries = self.build_address_queries(raw_address, name, sido, sigungu)
-
-        best_result = {}
-        best_score = 0
-
-        for q in queries:
-            result = self.kakao_keyword_address_search(q, sido, sigungu, name)
-            if result:
-                score = int(result.get("score") or 0)
-                if score > best_score:
-                    best_result = result
-                    best_score = score
-
-                if score >= 95 and result.get("roadAddress") and result.get("jibunAddress"):
-                    break
-
-            time.sleep(0.08)
-
-        if self.use_naver_during_generation and (best_score < 95 or not best_result.get("roadAddress") or not best_result.get("jibunAddress")):
-            for q in queries:
-                result = self.naver_local_address_search(q, sido, sigungu, name)
-                if result:
-                    score = int(result.get("score") or 0)
-                    if score > best_score:
-                        best_result = result
-                        best_score = score
-
-                    if score >= 95 and result.get("roadAddress") and result.get("jibunAddress"):
-                        break
-
-                time.sleep(0.08)
-
-        if best_score < 80 or not best_result.get("roadAddress") or not best_result.get("jibunAddress"):
-            for q in queries:
-                result = self.kakao_address_search(q)
-                road = result.get("roadAddress", "")
-                jibun = result.get("jibunAddress", "")
-
-                score = self.address_score(road, jibun, sido, sigungu, name)
-
-                if score > best_score:
-                    best_result = {**result, "score": score}
-                    best_score = score
-
-                if score >= 90 and road and jibun:
-                    break
-
-                time.sleep(0.08)
-
-        if not best_result:
-            return (
-                raw_address, "", "", sido,
-                self.extract_district(raw_address),
-                self.extract_dong(raw_address),
-            )
-
-        road = (best_result.get("roadAddress") or "").strip()
-        jibun = (best_result.get("jibunAddress") or "").strip()
-
-        road, jibun = self.complete_dual_address(
-            road=road,
-            jibun=jibun,
-            raw_address=raw_address,
-            name=name,
-            sido=sido,
-            sigungu=sigungu,
-        )
-
-        display = self.build_dual_address(road, jibun, raw_address)
-
-        if self.is_weak_address(display) and raw_address and not self.is_weak_address(raw_address):
-            display = raw_address
-            road = raw_address if re.search(r"(로|길)\s*\d", raw_address) else ""
-            jibun = raw_address if re.search(r"(동|읍|면)\s*(산\s*)?\d", raw_address) else ""
-
-        fixed_sido = best_result.get("sido") or sido
-        city_raw = best_result.get("cityRaw", "")
-
-        district = ""
-        if " " in city_raw:
-            district = city_raw.split(" ", 1)[1].strip()
-
-        if not district:
-            district = self.extract_district(display)
-
-        dong = best_result.get("dong") or self.extract_dong(display)
-
-        return display, road, jibun, fixed_sido, district, dong
-
-    def force_fill_missing_jibun_before_save(self, item: ComplexItem, sido: str, sigungu: str) -> ComplexItem:
-        """
-        최종 저장 직전 주소 강제 보강.
-
-        기존 문제:
-        - normalize 단계에서 일부 항목이 스킵되거나,
-          merge/enrich 이후 roadAddress만 남은 항목이 최종 저장까지 그대로 갈 수 있었다.
-        - write_region_file()에서는 다시 보강하지 않고 asdict()로 바로 저장했다.
-
-        이 함수는 저장 직전에도 무조건 한 번 더 보장한다.
-        - roadAddress만 있으면 roadAddress -> 카카오 주소 API -> jibunAddress 채움
-        - jibunAddress만 있으면 jibunAddress -> 카카오 주소 API -> roadAddress 채움
-        - address 필드에 도로명/지번이 섞여 있으면 먼저 분리
-        - 성공하면 address = 도로명\n지번 으로 재작성
-        """
-        address = (item.address or "").strip()
-        road = (item.roadAddress or "").strip()
-        jibun = (item.jibunAddress or "").strip()
-
-        # address 안에 들어있는 도로명/지번을 먼저 분리한다.
-        if address:
-            for line in [x.strip() for x in address.splitlines() if x.strip()]:
-                if not road and re.search(r"(로|길)\s*\d+(?:-\d+)?", line):
-                    road = line
-                if not jibun and re.search(r"(동|읍|면)\s*(산\s*)?\d+(?:-\d+)?", line):
-                    jibun = line
-
-            # 줄바꿈 없이 한 줄에만 들어온 경우도 처리한다.
-            if not road and re.search(r"(로|길)\s*\d+(?:-\d+)?", address):
-                road = address
-            if not jibun and re.search(r"(동|읍|면)\s*(산\s*)?\d+(?:-\d+)?", address):
-                jibun = address
-
-        item.roadAddress = road
-        item.jibunAddress = jibun
-
-        if road and jibun:
-            item.address = self.build_dual_address(road, jibun, address)
-            item.addressQuality = "ROAD_AND_JIBUN"
-            if not item.dong:
-                item.dong = self.extract_dong(jibun)
-            return item
-
-        queries = []
-        if road:
-            queries.append(road)
-        if jibun:
-            queries.append(jibun)
-        if address:
-            queries.append(address)
-        if item.name:
-            queries.extend([
-                f"{sido} {sigungu} {item.name}",
-                f"{sido} {sigungu} {item.name} 아파트",
-            ])
-
-        queries = list(dict.fromkeys([q.strip() for q in queries if q and q.strip()]))
-
-        best = {}
-        best_score = -1
-
-        for q in queries:
-            try:
-                result = self.kakao_address_search(q)
-            except QuotaStop:
-                raise
-            except Exception as e:
-                print(f"  저장 전 주소 보강 예외: {item.name} / {q} / {e}")
-                continue
-
-            if not result:
-                continue
-
-            candidate_road = (result.get("roadAddress") or "").strip()
-            candidate_jibun = (result.get("jibunAddress") or "").strip()
-            display = self.build_dual_address(candidate_road or road, candidate_jibun or jibun, "")
-
-            if not display or not self.is_target_address(display, sido, sigungu):
-                continue
-
-            score = self.address_score(candidate_road, candidate_jibun, sido, sigungu, item.name)
-
-            # 한쪽 주소만 채워도 기존보다 낫지만, 둘 다 있으면 최우선.
-            if candidate_road and candidate_jibun:
-                score += 50
-            elif candidate_jibun and road:
-                score += 30
-            elif candidate_road and jibun:
-                score += 30
-
-            if score > best_score:
-                best_score = score
-                best = result
-
-            if candidate_road and candidate_jibun and score >= 90:
-                break
-
-            time.sleep(self.address_search_sleep)
-
-        if best:
-            filled_road = (best.get("roadAddress") or "").strip()
-            filled_jibun = (best.get("jibunAddress") or "").strip()
-
-            if filled_road:
-                item.roadAddress = filled_road
-            if filled_jibun:
-                item.jibunAddress = filled_jibun
-
-            road = (item.roadAddress or "").strip()
-            jibun = (item.jibunAddress or "").strip()
-
-            if road and jibun:
-                item.address = self.build_dual_address(road, jibun, address)
-                item.addressQuality = "ROAD_AND_JIBUN"
-                if not item.dong:
-                    item.dong = self.extract_dong(jibun)
-                print(f"  저장 전 주소 보강 완료: {item.name} / {item.roadAddress} / {item.jibunAddress}")
-                return item
-
-        # 실패했더라도 품질값은 정확히 남긴다.
-        road = (item.roadAddress or "").strip()
-        jibun = (item.jibunAddress or "").strip()
-        if road and jibun:
-            item.address = self.build_dual_address(road, jibun, address)
-            item.addressQuality = "ROAD_AND_JIBUN"
-        elif road:
-            item.addressQuality = "ROAD_ONLY"
-        elif jibun:
-            item.addressQuality = "JIBUN_ONLY"
-        else:
-            item.addressQuality = "RAW" if address else "UNKNOWN"
-
-        return item
-
     def normalize_item_address(self, item: ComplexItem, sido: str, sigungu: str) -> ComplexItem:
-        original_road = (item.roadAddress or "").strip()
-        original_jibun = (item.jibunAddress or "").strip()
-        original_address = (item.address or "").strip()
-
-        raw_for_resolve = self.build_dual_address(original_road, original_jibun, original_address)
-
-        display, road, jibun, fixed_sido, district, dong = self.resolve_dual_address(
-            raw_for_resolve,
-            item.name,
-            sido,
-            sigungu,
-        )
-
-        item.sido = fixed_sido or item.sido or sido
-        item.city = sigungu
-        item.address = display or raw_for_resolve or item.address
-
-        # resolve가 실패하거나 약하게 끝나도 기존 roadAddress/jibunAddress를 잃어버리지 않는다.
-        item.roadAddress = road or original_road
-        item.jibunAddress = jibun or original_jibun
-
-        if not item.district:
-            item.district = district or self.extract_district(item.address or item.roadAddress or item.jibunAddress)
-        if not item.dong:
-            item.dong = dong or self.extract_dong(item.jibunAddress or item.address or item.roadAddress)
-
-        # 핵심 패치: 도로명만 있는 항목은 저장 전 반드시 한 번 더 지번 보강을 시도한다.
-        item = self.force_fill_missing_jibun_before_save(item, sido, sigungu)
-
-        road_final = (item.roadAddress or "").strip()
-        jibun_final = (item.jibunAddress or "").strip()
-
-        if road_final and jibun_final:
-            item.address = self.build_dual_address(road_final, jibun_final, item.address)
-            item.addressQuality = "ROAD_AND_JIBUN"
-        elif road_final:
-            item.addressQuality = "ROAD_ONLY"
-        elif jibun_final:
-            item.addressQuality = "JIBUN_ONLY"
-        else:
-            item.addressQuality = "RAW"
-
-        item.sharedKey = self.make_shared_key(item)
-        return item
+        # Do not use name-only search to overwrite addresses. For a missing side
+        # require exactly one geocoder record returning the original key unchanged.
+        self.mark_existing_address_quality(item)
+        if not self.should_normalize_address_item(item):
+            return item
+        result = self.kakao_address_search(item.roadAddress or item.jibunAddress)
+        road, lot = result.get("roadAddress", ""), result.get("jibunAddress", "")
+        if road and lot and self._pairs_match(self._row_pair(item), self._address_pair(item, road, lot)):
+            item.roadAddress = item.roadAddress or road
+            item.jibunAddress = item.jibunAddress or lot
+            item.address = self.build_dual_address(item.roadAddress, item.jibunAddress)
+        return self.mark_existing_address_quality(item)
 
     def should_skip_region(self, sido: str, sigungu: str, force: bool, min_count: int) -> bool:
         if force:
@@ -1859,9 +1172,53 @@ class AptFinderGenerator:
         path = self.region_output_path(sido, sigungu)
         count = self.region_file_count(path)
 
-        return count >= min_count
+        if count < min_count:
+            return False
+        root = json.loads(path.read_text(encoding="utf-8"))
+        now = int(time.time() * 1000)
+        return (root.get("phonePolicy") == 1 and
+                0 <= now - int(root.get("generatedAt") or 0) < PROOF_TTL_MS)
 
-    def rebuild_metadata_from_output(self):
+    def _review_region_numbers(self):
+        # Cross-region sweep before publishing metadata. Unverified historical files
+        # cannot claim a number or suppress a verified record. They require regeneration.
+        # Keep only locations in the first pass, avoiding a nationwide DB in RAM.
+        owners, blocked = {}, {}
+        for path in sorted(DATA_DIR.glob("*.json")):
+            if path.name.startswith("_"):
+                continue
+            root = json.loads(path.read_text(encoding="utf-8"))
+            if not isinstance(root, dict) or not root.get("sido") or not root.get("sigungu"):
+                continue
+            for idx, row in enumerate(root.get("items", [])):
+                if not isinstance(row, dict) or not row.get("phoneProof"):
+                    continue
+                item = self.dict_to_item(row)
+                if not item.phone or not self.item_belongs_to_region(item, root["sido"], root["sigungu"]):
+                    blocked.setdefault(path, set()).add(idx)
+                    continue
+                owners.setdefault(item.phone, []).append((path, idx, item.phoneProof["kind"] == "KAPT"))
+        for locations in owners.values():
+            if len(locations) <= 1:
+                continue
+            single_official = sum(official for _, _, official in locations) == 1
+            for path, idx, official in locations:
+                if not single_official or not official:
+                    blocked.setdefault(path, set()).add(idx)
+        for path, indices in blocked.items():
+            root = json.loads(path.read_text(encoding="utf-8"))
+            for idx in indices:
+                item = self.dict_to_item(root["items"][idx])
+                item.phoneConflict = True
+                root["items"][idx] = self.item_to_dict(item)
+            root["version"] = max(int(root["version"]) + 1, int(time.time()))
+            root["updatedAt"] = now_text()
+            atomic_json(path, root)
+            print(f"{path.name}: 근거 만료·주소 불일치·중복 번호 {len(indices)}개 격리")
+
+    def rebuild_metadata_from_output(self, review: bool = True):
+        if review:
+            self._review_region_numbers()
         metadata_files = []
 
         DATA_DIR.mkdir(parents=True, exist_ok=True)
@@ -1898,8 +1255,7 @@ class AptFinderGenerator:
         }
 
         OUTPUT_DIR.mkdir(exist_ok=True)
-        with (OUTPUT_DIR / "metadata.json").open("w", encoding="utf-8") as f:
-            json.dump(metadata, f, ensure_ascii=False, indent=2)
+        atomic_json(OUTPUT_DIR / "metadata.json", metadata)
 
         print(f"metadata 재작성 완료: {len(metadata_files)}개 지역")
 
@@ -1961,8 +1317,7 @@ class AptFinderGenerator:
             "remaining": [f"{sido}|{sigungu}" for sido, sigungu in remaining],
             "limits": self.limiter.snapshot(),
         }
-        with STATE_PATH.open("w", encoding="utf-8") as f:
-            json.dump(state, f, ensure_ascii=False, indent=2)
+        atomic_json(STATE_PATH, state)
 
     def clear_state_if_done(self):
         if STATE_PATH.exists():
@@ -1970,6 +1325,22 @@ class AptFinderGenerator:
                 STATE_PATH.unlink()
             except Exception:
                 pass
+
+    def refresh_priority(self, skip_web_phone: bool = False):
+        """One-shot regional refresh. Never read, replace, or clear update_state.json."""
+        completed = []
+        try:
+            for city in PRIORITY_CITIES:
+                print(f"우선 갱신 시작: 경기도 {city}")
+                records = self.build_region("경기도", city, skip_web_phone=skip_web_phone)
+                self.write_region_file("경기도", city, records)
+                completed.append(city)
+                print(f"우선 갱신 완료: 경기도 {city}")
+        finally:
+            # A quota stop or failure in a later region must not orphan earlier versions.
+            if completed:
+                self.rebuild_metadata_from_output()
+            print(f"우선 갱신 지역: {', '.join(completed) or '없음'} · 전국 진행 상태 유지")
 
     def run_regions(
         self,
@@ -2066,7 +1437,8 @@ class AptFinderGenerator:
                     print("\n지역 처리 실패로 중단했습니다.")
                     print("다음 실행 때 --resume 옵션으로 이어서 처리됩니다.")
                     print(f"남은 지역: {1 + len(remaining_after_current)}개")
-                    return
+                    # 지역 실패를 성공 종료(code 0)로 숨기지 않도록 CI에도 실패를 전달한다.
+                    raise SystemExit(1)
 
             self.rebuild_metadata_from_output()
             self.clear_state_if_done()
@@ -2124,30 +1496,14 @@ class AptFinderGenerator:
         tmp_path.replace(NAVER_QUEUE_PATH)
 
     def should_enqueue_naver_deep(self, item: ComplexItem) -> bool:
-        """
-        빠른 네이버 1차 보강(Local + 네이버부동산) 후에도 번호가 약하면
-        느린 Web/Blog/Cafe/114On 2차 큐로 넘긴다.
-        """
-        if not item.phone:
-            return True
-        if item.phoneStatus != "CONFIRMED":
-            return True
-        if int(item.confidenceScore or 0) < 85:
-            return True
+        # HTML and snippet passes are intentionally disabled, including old queues.
         return False
 
     def queue_key_for_item(self, sido: str, sigungu: str, item: ComplexItem) -> str:
-        base = item.sharedKey or self.make_shared_key(item) or self.make_merge_key(item) or item.name
-        return f"{sido}|{sigungu}|{base}"
+        return f"{sido}|{sigungu}|{self.make_shared_key(item)}"
 
     def should_queue_naver(self, item: ComplexItem) -> bool:
-        if not item.phone:
-            return True
-        if item.phoneStatus != "CONFIRMED":
-            return True
-        if int(item.confidenceScore or 0) < 85:
-            return True
-        return False
+        return bool(not item.phone and self.should_enrich_phone_item(item))
 
     def enqueue_naver_candidates(self, sido: str, sigungu: str, items: List[ComplexItem]):
         queue = self.load_naver_queue()
@@ -2234,8 +1590,7 @@ class AptFinderGenerator:
         DATA_DIR.mkdir(parents=True, exist_ok=True)
         queue["version"] = 1
         queue["updatedAt"] = now_text()
-        with REPAIR_QUEUE_PATH.open("w", encoding="utf-8") as f:
-            json.dump(queue, f, ensure_ascii=False, indent=2)
+        atomic_json(REPAIR_QUEUE_PATH, queue)
 
     def load_verify_queue(self) -> dict:
         if not VERIFY_QUEUE_PATH.exists():
@@ -2264,66 +1619,13 @@ class AptFinderGenerator:
         DATA_DIR.mkdir(parents=True, exist_ok=True)
         queue["version"] = 1
         queue["updatedAt"] = now_text()
-        with VERIFY_QUEUE_PATH.open("w", encoding="utf-8") as f:
-            json.dump(queue, f, ensure_ascii=False, indent=2)
+        atomic_json(VERIFY_QUEUE_PATH, queue)
 
     def verify_key_for_item(self, file_name: str, sido: str, sigungu: str, item: ComplexItem) -> str:
-        base = item.sharedKey or self.make_shared_key(item) or item.name
-        addr = self.normalize_for_key(item.jibunAddress or item.roadAddress or item.address)
-        phone = normalize_phone(item.phone or "")
-        return f"VERIFY_KAPT_SINGLE|{file_name}|{sido}|{sigungu}|{base}|{addr}|{phone}"[:260]
-
-    def _phone_candidate_source_labels(self, item: ComplexItem) -> set:
-        labels = set()
-        for c in item.phoneCandidates or []:
-            counts = c.get("sourceCounts") if isinstance(c.get("sourceCounts"), dict) else {}
-            for k, v in counts.items():
-                if int(v or 0) > 0:
-                    labels.add(str(k))
-            src = c.get("source", "") or ""
-            for part in src.split(","):
-                part = part.strip()
-                if part:
-                    labels.add(self.normalize_source_label(part))
-        if item.source:
-            labels.add(self.normalize_source_label(item.source))
-        if item.verifiedAt:
-            labels.add(self.normalize_source_label(item.verifiedAt))
-        return labels
+        return f"VERIFY_KAPT|{file_name}|{self.make_shared_key(item)}|{item.phone}"
 
     def should_queue_verify(self, item: ComplexItem) -> bool:
-        # K-apt 단독번호만 있는 정상 카드도, 전국 DB 완성 후 조금씩 교차검증한다.
-        if not item.phone:
-            return False
-
-        # 주소가 없으면 네이버부동산/114On 결과를 안전하게 같은 단지로 검증하기 어렵다.
-        if not self._strict_address_keys_for_merge(item):
-            return False
-
-        numbers = set()
-        for c in item.phoneCandidates or []:
-            p = normalize_phone(c.get("number", ""))
-            if p:
-                numbers.add(p)
-        if item.phone:
-            p = normalize_phone(item.phone)
-            if p:
-                numbers.add(p)
-
-        # 이미 번호 후보가 여러 개면 기존 repair/사용자 확인 대상에 가깝다.
-        if len(numbers) != 1:
-            return False
-
-        labels = self._phone_candidate_source_labels(item)
-        if "K-apt" not in labels:
-            return False
-
-        # 이미 교차검증 출처가 붙어 있으면 다시 verify 큐에 넣지 않는다.
-        for label in ["네이버부동산", "114On", "카카오", "네이버", "사용자제보"]:
-            if label in labels:
-                return False
-
-        return True
+        return bool(valid_kapt_code(item.kaptCode) and not item.phoneConflict and self._row_pair(item))
 
     def build_verify_queue_from_files(self, max_items: int = 999999999):
         queue = self.load_verify_queue()
@@ -2408,37 +1710,25 @@ class AptFinderGenerator:
         print(f"K-apt 단독번호 검증 큐 생성/갱신 완료: 스캔 {scanned_files}개 파일 / 신규 {added}개 / 대기 {len(queue['pending'])}개")
 
     def verify_kapt_single_item(self, item: ComplexItem) -> Tuple[ComplexItem, bool]:
-        before = json.dumps(self.item_to_dict(item), ensure_ascii=False, sort_keys=True)
-
-        # 기존 대표번호도 후보에 다시 정리한다.
-        if item.phone:
-            self.add_phone_candidate(item, item.phone, item.verifiedAt or item.source or "K-apt", item.confidenceScore or 100, "verify_existing")
-
-        # K-apt 번호가 있어도 네이버부동산 관리사무소는 교차검증으로 확인한다.
-        found_land = self.find_phone_naver_land_management_all(item)
-        for idx, phone in enumerate(found_land):
-            self.add_phone_candidate(
-                item,
-                phone,
-                "네이버부동산 관리사무소 검증",
-                95 if idx == 0 else 90,
-                "verify_naver_land"
+        before = self.item_to_dict(item)
+        if self.should_queue_verify(item):
+            # On a transient provider error, keep the original evidence clock.
+            fresh = self.fetch_kapt_detail(
+                item.kaptCode, {"kaptCode": item.kaptCode, "kaptName": item.name},
+                int(time.time() * 1000), item.sido, item.city
             )
-
-        # 114On은 네이버 웹/블로그/카페 스니펫에서 주소/단지명 맥락이 맞는 경우만 후보로 추가한다.
-        for kw in self.smart_phone_keywords(item, strong_existing_phone=True)[:4]:
-            found_web = self.find_phone_naver_web_sources_all(kw, item=item)
-            for phone, source in found_web:
-                if "114" in source:
-                    self.add_phone_candidate(item, phone, "114On 검증", 85, kw)
-                else:
-                    self.add_phone_candidate(item, phone, source, 40, kw)
-            time.sleep(self.phone_enrich_sleep)
-
-        item = self.finalize_phone_fields(item)
-        item.sharedKey = item.sharedKey or self.make_shared_key(item)
-        after = json.dumps(self.item_to_dict(item), ensure_ascii=False, sort_keys=True)
-        return item, before != after
+            if not fresh.detailUpdatedAt:
+                # Transport failures raise and are retried by the queue. A completed
+                # response with missing or conflicting identity withdraws old proof.
+                item.phoneConflict = True
+                self.finalize_phone_fields(item)
+            else:
+                if fresh.phoneProof and self._proof_valid(item, fresh.phoneProof):
+                    self._accept_proof(item, fresh.phoneProof)
+                elif item.phoneProof.get("kind") == "KAPT" or not self._pairs_match(self._row_pair(item), self._row_pair(fresh)):
+                    item.phoneConflict = True
+                    self.finalize_phone_fields(item)
+        return item, before != self.item_to_dict(item)
 
     def update_item_in_region_file_for_verify(self, file_path: Path, entry: dict) -> bool:
         if not file_path.exists():
@@ -2453,7 +1743,6 @@ class AptFinderGenerator:
 
         sido = root.get("sido", "")
         sigungu = root.get("sigungu", "")
-        target_shared = entry.get("sharedKey", "")
         target_key = entry.get("key", "")
 
         changed = False
@@ -2467,10 +1756,7 @@ class AptFinderGenerator:
             item.sharedKey = item.sharedKey or self.make_shared_key(item)
             item_key = self.verify_key_for_item(f"data/{file_path.name}", sido, sigungu, item)
 
-            same = (
-                item_key == target_key
-                or (target_shared and item.sharedKey == target_shared)
-            )
+            same = item_key == target_key
 
             if same and not matched:
                 matched = True
@@ -2483,12 +1769,13 @@ class AptFinderGenerator:
             raise ValueError("검증 대상 항목 매칭 실패")
 
         if changed:
-            root["items"] = new_items
-            root["count"] = len(new_items)
-            root["version"] = int(time.time())
+            rows = [self.dict_to_item(row) for row in new_items]
+            self._quarantine_conflicts(rows)
+            root["items"] = [self.item_to_dict(item) for item in rows]
+            root["count"] = len(rows)
+            root["version"] = max(int(root.get("version") or 0) + 1, int(time.time()))
             root["updatedAt"] = now_text()
-            with file_path.open("w", encoding="utf-8") as f:
-                json.dump(root, f, ensure_ascii=False, indent=2)
+            atomic_json(file_path, root)
 
         return changed
 
@@ -2527,6 +1814,9 @@ class AptFinderGenerator:
                 continue
 
             key = entry.get("key", "")
+            # A failed queue attempt consumes the same work budget as a successful attempt.
+            processed_count += 1
+            region_counts[region] = int(region_counts.get(region, 0)) + 1
             file_raw = entry.get("file", "")
             file_path = OUTPUT_DIR / file_raw if file_raw else None
 
@@ -2535,8 +1825,6 @@ class AptFinderGenerator:
                     raise ValueError("검증 큐 key/file 없음")
 
                 changed = self.update_item_in_region_file_for_verify(file_path, entry)
-                processed_count += 1
-                region_counts[region] = int(region_counts.get(region, 0)) + 1
                 if changed:
                     changed_count += 1
 
@@ -2604,18 +1892,14 @@ class AptFinderGenerator:
         print(f"K-apt 단독번호 검증 큐 처리 완료: 처리 {processed_count}개 / 변경 {changed_count}개 / 남은 {len(new_pending)}개 / 포기 {len(give_up)}개")
 
     def repair_key_for_item(self, file_name: str, sido: str, sigungu: str, item: ComplexItem, repair_type: str) -> str:
-        base = item.sharedKey or self.make_shared_key(item) or self.make_merge_key(item) or item.name
-        addr = self.normalize_for_key(item.jibunAddress or item.roadAddress or item.address)
-        return f"{repair_type}|{file_name}|{sido}|{sigungu}|{base}|{addr}"[:260]
+        return f"{repair_type}|{file_name}|{self.make_shared_key(item)}"
 
     def repair_types_for_item(self, item: ComplexItem) -> List[str]:
         out = []
         if self.should_normalize_address_item(item):
             out.append("ADDRESS_WEAK")
-        if not item.phone:
+        if not item.phone and self.should_enrich_phone_item(item):
             out.append("PHONE_MISSING")
-        elif item.phoneStatus != "CONFIRMED" or int(item.confidenceScore or 0) < 85:
-            out.append("PHONE_LOW_CONFIDENCE")
         return out
 
     def build_repair_queue_from_files(self, max_items: int = 999999999):
@@ -2734,8 +2018,6 @@ class AptFinderGenerator:
 
         sido = root.get("sido", "")
         sigungu = root.get("sigungu", "")
-        target_shared = entry.get("sharedKey", "")
-        target_name = entry.get("name", "")
         target_key = entry.get("key", "")
         repair_type = entry.get("type", "")
 
@@ -2750,11 +2032,7 @@ class AptFinderGenerator:
             item.sharedKey = item.sharedKey or self.make_shared_key(item)
 
             item_key = self.repair_key_for_item(f"data/{file_path.name}", sido, sigungu, item, repair_type)
-            same = (
-                item_key == target_key
-                or (target_shared and item.sharedKey == target_shared)
-                or (target_name and item.name == target_name and (entry.get("address", "") in (item.address or "") or (item.address or "") in entry.get("address", "")))
-            )
+            same = item_key == target_key
 
             if same and not matched:
                 matched = True
@@ -2767,12 +2045,13 @@ class AptFinderGenerator:
             raise ValueError("대상 항목 매칭 실패")
 
         if changed:
-            root["items"] = new_items
-            root["count"] = len(new_items)
-            root["version"] = int(time.time())
+            rows = [self.dict_to_item(row) for row in new_items]
+            self._quarantine_conflicts(rows)
+            root["items"] = [self.item_to_dict(item) for item in rows]
+            root["count"] = len(rows)
+            root["version"] = max(int(root.get("version") or 0) + 1, int(time.time()))
             root["updatedAt"] = now_text()
-            with file_path.open("w", encoding="utf-8") as f:
-                json.dump(root, f, ensure_ascii=False, indent=2)
+            atomic_json(file_path, root)
 
         return changed
 
@@ -2811,6 +2090,9 @@ class AptFinderGenerator:
                 continue
 
             key = entry.get("key", "")
+            # A failed queue attempt consumes the same work budget as a successful attempt.
+            processed_count += 1
+            region_counts[region] = int(region_counts.get(region, 0)) + 1
             file_raw = entry.get("file", "")
             file_path = OUTPUT_DIR / file_raw if file_raw else None
 
@@ -2819,8 +2101,6 @@ class AptFinderGenerator:
                     raise ValueError("큐 key/file 없음")
 
                 changed = self.update_item_in_region_file_for_repair(file_path, entry)
-                processed_count += 1
-                region_counts[region] = int(region_counts.get(region, 0)) + 1
                 if changed:
                     changed_count += 1
 
@@ -2889,21 +2169,34 @@ class AptFinderGenerator:
         print(f"보강 큐 처리 완료: 처리 {processed_count}개 / 변경 {changed_count}개 / 남은 {len(new_pending)}개 / 포기 {len(give_up)}개")
 
     def item_to_dict(self, item: ComplexItem) -> dict:
-        return asdict(item)
+        # Android 1.6.19 treats a present but empty proof as malformed.
+        # Omit absent evidence. Never discard an explicit conflict flag.
+        row = asdict(self.finalize_phone_fields(item))
+        if not row["phoneProof"]:
+            del row["phoneProof"]
+        return row
 
     def dict_to_item(self, obj: dict) -> ComplexItem:
         allowed = {f.name for f in ComplexItem.__dataclass_fields__.values()}
         clean = {k: v for k, v in (obj or {}).items() if k in allowed}
-        return ComplexItem(**clean)
+        item = ComplexItem(**clean)
+        item.sharedKey = self.make_shared_key(item)
+        # A conflicting payload cannot be "repaired" by silently choosing a field.
+        # Empty objects were the original 1.6.19 writer's no-proof placeholder.
+        # Reject malformed nonempty evidence before finalization could erase it.
+        if "phoneConflict" in clean and type(clean["phoneConflict"]) is not bool:
+            item.phoneConflict = True
+        if item.phoneProof is not None and item.phoneProof != {} and not self._proof_valid(item, item.phoneProof):
+            item.phoneConflict = True
+        if item.phoneProof and isinstance(item.phoneProof, dict):
+            expected = item.phoneProof.get("number")
+            if (item.phone != expected or item.phones != [expected] or
+                    not isinstance(item.phoneCandidates, list) or
+                    any(not isinstance(c, dict) or c.get("number") != expected for c in item.phoneCandidates)):
+                item.phoneConflict = True
+        return self.finalize_phone_fields(item)
 
     def update_item_in_region_file(self, file_path: Path, target_key: str, naver_mode: str = "fast") -> Tuple[bool, bool]:
-        """
-        naver_mode=fast : 네이버부동산 + 네이버 Local만 사용한다. Web/Blog/Cafe/114On은 절대 호출하지 않는다.
-        naver_mode=deep : 느린 Web/Blog/Cafe/114On까지 사용한다.
-        naver_mode=all  : 기존 방식과 유사하게 Local + Web까지 한 번에 사용한다.
-
-        return: (changed, needs_deep)
-        """
         if not file_path.exists():
             return False, False
 
@@ -2917,7 +2210,7 @@ class AptFinderGenerator:
         naver_mode = (naver_mode or "fast").strip().lower()
         use_naver_web = naver_mode in ("deep", "all", "full")
         use_naver_local = True
-        skip_web_phone = False  # False여야 네이버부동산 관리사무소 검색은 유지된다.
+        skip_web_phone = False
 
         changed = False
         needs_deep = False
@@ -2926,11 +2219,9 @@ class AptFinderGenerator:
         for obj in items:
             item = self.dict_to_item(obj if isinstance(obj, dict) else {})
             item_key = self.queue_key_for_item(item.sido or root.get("sido", ""), item.city or root.get("sigungu", ""), item)
-            alt_key = item.sharedKey or self.make_shared_key(item)
 
-            if item_key == target_key or alt_key in target_key:
-                before_phone = item.phone
-                before_score = int(item.confidenceScore or 0)
+            if item_key == target_key:
+                before = self.item_to_dict(item)
                 item = self.enrich_phone(
                     item,
                     skip_web_phone=skip_web_phone,
@@ -2939,15 +2230,17 @@ class AptFinderGenerator:
                     use_naver_web=use_naver_web,
                 )
                 item.sharedKey = item.sharedKey or self.make_shared_key(item)
-                changed = changed or (item.phone != before_phone) or (int(item.confidenceScore or 0) != before_score)
+                changed = changed or before != self.item_to_dict(item)
                 needs_deep = needs_deep or (naver_mode == "fast" and self.should_enqueue_naver_deep(item))
 
             new_items.append(self.item_to_dict(item))
 
         if changed:
-            root["items"] = new_items
-            root["count"] = len(new_items)
-            root["version"] = int(time.time())
+            rows = [self.dict_to_item(row) for row in new_items]
+            self._quarantine_conflicts(rows)
+            root["items"] = [self.item_to_dict(item) for item in rows]
+            root["count"] = len(rows)
+            root["version"] = max(int(root.get("version") or 0) + 1, int(time.time()))
             root["updatedAt"] = now_text()
             tmp_path = file_path.with_suffix(file_path.suffix + ".tmp")
             with tmp_path.open("w", encoding="utf-8") as f:
@@ -2957,12 +2250,6 @@ class AptFinderGenerator:
         return changed, needs_deep
 
     def process_naver_queue(self, max_items: int = 999999999, mode: str = "fast"):
-        """
-        fast: data/_naver_queue.json pending을 빠르게 처리한다.
-              네이버부동산 + 네이버 Local만 사용하고, 그래도 약한 항목은 deepPending으로 넘긴다.
-        deep: deepPending만 처리한다. Web/Blog/Cafe/114On까지 사용하므로 느리다.
-        all : pending을 기존처럼 Local + Web까지 한 번에 처리한다. 비추천.
-        """
         queue = self.load_naver_queue()
         mode = (mode or "fast").strip().lower()
         if mode not in ("fast", "deep", "all", "full"):
@@ -3009,7 +2296,8 @@ class AptFinderGenerator:
         def checkpoint(next_index: int, reason: str = "checkpoint"):
             # 현재 처리 중인 소스 큐만 갱신한다. fast 처리 중 deepPending은 별도 유지/추가된다.
             queue[source_key] = new_pending + pending[next_index:]
-            queue["deepPending"] = deep_pending
+            if source_key != "deepPending":
+                queue["deepPending"] = deep_pending
             queue["done"] = done
             self.save_naver_queue(queue)
             print(
@@ -3027,20 +2315,16 @@ class AptFinderGenerator:
                 continue
 
             key = entry.get("key", "")
+            # A failed queue attempt consumes the same work budget as a successful attempt.
+            processed_count += 1
             file_raw = entry.get("file", "")
             file_path = OUTPUT_DIR / file_raw if file_raw else None
 
             try:
                 if not key or file_path is None or not file_path.exists():
-                    entry["tries"] = int(entry.get("tries") or 0) + 1
-                    entry["lastError"] = "지역 파일 없음"
-                    entry["updatedAt"] = now_text()
-                    new_pending.append(entry)
-                    checkpoint(i + 1, "missing-file")
-                    continue
+                    raise FileNotFoundError("지역 파일 또는 큐 키 없음")
 
                 changed, needs_deep = self.update_item_in_region_file(file_path, key, naver_mode=mode)
-                processed_count += 1
                 if changed:
                     changed_count += 1
                 if mode == "fast" and needs_deep:
@@ -3102,7 +2386,8 @@ class AptFinderGenerator:
                 checkpoint(i + 1, "exception")
 
         queue[source_key] = new_pending
-        queue["deepPending"] = deep_pending
+        if source_key != "deepPending":
+            queue["deepPending"] = deep_pending
         queue["done"] = done
         self.save_naver_queue(queue)
         self.rebuild_metadata_from_output()
@@ -3113,104 +2398,73 @@ class AptFinderGenerator:
         )
 
     def mark_existing_address_quality(self, item: ComplexItem) -> ComplexItem:
-        address = item.address or ""
-        road = item.roadAddress or ""
-        jibun = item.jibunAddress or ""
-
-        if not road and re.search(r"(로|길)\s*\d", address):
-            road = address
-        if not jibun and re.search(r"(동|읍|면)\s*(산\s*)?\d", address):
-            jibun = address
-
-        item.roadAddress = road
-        item.jibunAddress = jibun
-
-        if road and jibun:
-            item.addressQuality = "ROAD_AND_JIBUN"
-        elif road:
-            item.addressQuality = "ROAD_ONLY"
-        elif jibun:
-            item.addressQuality = "JIBUN_ONLY"
-        else:
-            item.addressQuality = "RAW" if address else "UNKNOWN"
-
-        if not item.district:
-            item.district = self.extract_district(address)
-        if not item.dong:
-            item.dong = self.extract_dong(address)
-        item.sharedKey = item.sharedKey or self.make_shared_key(item)
-        return item
+        for line in (item.address or "").splitlines():
+            line = line.strip()
+            if not item.roadAddress and self._address_key(line, item.sido, item.city, "road"):
+                item.roadAddress = line
+            if not item.jibunAddress and self._address_key(line, item.sido, item.city, "jibun"):
+                item.jibunAddress = line
+        item.addressQuality = (
+            "ROAD_AND_JIBUN" if item.roadAddress and item.jibunAddress else
+            "ROAD_ONLY" if item.roadAddress else "JIBUN_ONLY" if item.jibunAddress else
+            "RAW" if item.address else "UNKNOWN"
+        )
+        item.district = item.district or self.extract_district(item.address)
+        item.dong = item.dong or self.extract_dong(item.jibunAddress)
+        item.sharedKey = self.make_shared_key(item)
+        return self.finalize_phone_fields(item)
 
     def should_normalize_address_item(self, item: ComplexItem) -> bool:
-        # 딥스캔에서는 기존처럼 최대한 보강한다.
-        if self.scan_profile == "deep":
-            return not (item.roadAddress and item.jibunAddress)
-
-        if item.roadAddress and item.jibunAddress:
-            return False
-
-        # ★ 핵심 수정:
-        # balanced 모드에서도 도로명/지번 중 하나만 있으면 반드시 반대쪽 주소를 보강한다.
-        # 기존에는 도로명주소가 "약한 주소"가 아니면 스킵되어 jibunAddress가 비어 있었다.
-        if item.roadAddress and not item.jibunAddress:
-            return True
-
-        if item.jibunAddress and not item.roadAddress:
-            return True
-
-        address = item.address or ""
-        if not address:
-            return True
-
-        # 카카오 장소검색 후보는 이미 road/jibun이 들어오는 경우가 많다.
-        if "카카오" in (item.source or "") and (item.roadAddress or item.jibunAddress) and not self.is_weak_address(address):
-            return False
-
-        # K-apt에서 온 도로명 주소 + 전화번호 보유 항목이라도
-        # 위에서 road/jibun 한쪽 누락이면 이미 보강 대상으로 잡힌다.
-        # 여기서는 둘 다 없거나 raw 주소만 있는 항목 중 강한 번호 보유 항목만 생략한다.
-        if self.has_strong_existing_phone(item) and not self.is_weak_address(address):
-            return False
-
-        # 이미 동/번지 또는 도로명 번호가 있는 주소는 기본 수집에서 충분한 주소로 본다.
-        if not self.is_weak_address(address):
-            return False
-
-        return True
-
-    def has_source_phone(self, item: ComplexItem, label: str) -> bool:
-        for c in item.phoneCandidates or []:
-            counts = c.get("sourceCounts") if isinstance(c.get("sourceCounts"), dict) else {}
-            if int(counts.get(label) or 0) > 0:
-                return True
-            if label in (c.get("source") or ""):
-                return True
-        text = f"{item.source or ''} {item.verifiedAt or ''}"
-        return label in text
+        return bool(self._row_pair(item) and not (item.roadAddress and item.jibunAddress))
 
     def should_enrich_phone_item(self, item: ComplexItem) -> bool:
-        # K-apt 상세번호는 공식 대표번호이므로 기본 생성에서는 건드리지 않는다.
-        if self.has_source_phone(item, "K-apt") and not self.enrich_strong_phone:
-            return False
+        return bool(item.name and self._row_pair(item) and not item.phoneConflict
+                    and (not item.phone or self.enrich_strong_phone))
 
-        # 이미 네이버부동산 관리사무소 번호가 있으면 추가 전화검색 생략.
-        if self.has_source_phone(item, "네이버부동산") and not self.enrich_strong_phone:
-            return False
-
-        # 번호가 없으면 반드시 보강한다.
-        if not item.phone:
-            return True
-
-        # 카카오가 먼저 단지를 발견하며 번호를 가져온 경우에도
-        # 네이버부동산 관리사무소 번호가 있으면 대표번호를 갈아치울 수 있도록 보강한다.
-        if self.has_source_phone(item, "카카오"):
-            return True
-
-        # 번호 신뢰도가 낮은 항목은 보강한다.
-        if int(item.confidenceScore or 0) < 80:
-            return True
-
-        return self.enrich_strong_phone
+    def _legacy_hints(self, sido: str, city: str):
+        path = self.region_output_path(sido, city)
+        if not path.is_file():
+            return []
+        try:
+            root = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return []
+        if not isinstance(root, dict) or root.get("sido") != sido or root.get("sigungu") != city:
+            return []
+        rows = root.get("items")
+        if not isinstance(rows, list):
+            return []
+        result = []
+        for raw in rows:
+            if not isinstance(raw, dict) or raw.get("kaptCode") or raw.get("phoneConflict"):
+                continue
+            if raw.get("source") not in ("카카오 장소검색", "네이버 장소검색", "기존 DB 주소 단서"):
+                continue
+            if raw.get("sido") != sido or raw.get("city") != city:
+                continue
+            if any(not isinstance(raw.get(k, ""), str) for k in ("name","type","address","roadAddress","jibunAddress")):
+                continue
+            name = raw.get("name", "").strip()
+            base, suffix = self._name_parts(name)
+            house_type = raw.get("type", "")
+            if len(base)<2 or not (suffix or OFFICE_SUFFIX.search(name)) or (suffix and house_type != suffix):
+                continue
+            if (not self._names_match(name, name) or self.is_trash_place(name)
+                    or BAD_POI.search(name) or OFFICE_REJECT_NAME.search(name)
+                    or re.search(r"[\x00-\x1f|;<>]|도서관|예정|홍보관|학원", name)):
+                continue
+            road, lot = raw.get("roadAddress","").strip(), raw.get("jibunAddress","").strip()
+            if any(line.strip() not in (road,lot) for line in raw.get("address","").splitlines() if line.strip()):
+                continue
+            if road and lot and not self._address_key(lot, sido, city, "jibun"):
+                lot = self._complete_partial_lot(road, lot, name, sido, city)
+                if not lot:
+                    continue
+            row = ComplexItem(name=name, city=city, sido=sido, type=house_type, source="기존 DB 주소 단서",
+                              roadAddress=road, jibunAddress=lot, address=self.build_dual_address(road,lot))
+            if self._row_pair(row):
+                result.append(row)
+        return result
 
     def build_region(self, sido: str, sigungu: str, skip_web_phone: bool = False) -> List[ComplexItem]:
         print(f"수집 정책: scan_profile={self.scan_profile}")
@@ -3222,7 +2476,23 @@ class AptFinderGenerator:
         apt_items = self.fetch_kapt_region(sido, sigungu)
         extra_items = self.collect_extra_complexes(sido, sigungu)
 
-        merged = self.merge_items(apt_items + extra_items)
+        kapt_count = sum(1 for item in apt_items if (item.kaptCode or "").strip())
+        kakao_count = sum(1 for item in extra_items if "카카오" in (item.source or ""))
+        naver_count = sum(1 for item in extra_items if "네이버" in (item.source or ""))
+        print(
+            f"수집원 점검: K-apt {len(apt_items)}개(단지코드 {kapt_count}개) / "
+            f"카카오 추가 {kakao_count}개 / 네이버 추가 {naver_count}개"
+        )
+        if apt_items and kapt_count == 0:
+            raise RuntimeError(
+                f"{sido} {sigungu}: K-apt 결과가 있지만 단지코드가 없습니다. "
+                "응답/변환 오류 가능성이 있어 지역 파일을 저장하지 않습니다."
+            )
+
+        # A previous local file can suggest buildings missed by broad map
+        # searches. Its scores, aliases, phone numbers and codes are never copied.
+        hints = self._legacy_hints(sido, sigungu)
+        merged = self.merge_items(apt_items + extra_items + hints)
 
         normalize_targets = [x for x in merged if self.should_normalize_address_item(x)]
         skip_count = len(merged) - len(normalize_targets)
@@ -3295,34 +2565,52 @@ class AptFinderGenerator:
             print("  감시어 매칭 항목 없음")
             print("  → data/_debug_discovery_지역.jsonl에서 '래미안/화서/클래식' 검색 결과의 탈락 사유를 확인하세요.")
 
-    def fetch_kapt_region(self, sido: str, sigungu: str) -> List[ComplexItem]:
-        print("K-apt 아파트 수집 중...")
-        results = []
+    def _national_list(self):
+        # One coherent nation-wide snapshot per execution. Never cache a failed
+        # page or share the cache across invocations or API configurations.
+        if self._kapt_national is not None:
+            return self._kapt_national
         page = 1
-        num = 9999
-        total = 10**9
-        now = int(time.time() * 1000)
+        num = 1000
+        total = None
+        seen, records = set(), []
+        print("K-apt 전체 단지 목록 수집 중...")
 
-        while (page - 1) * num < total:
+        # Servers may cap numOfRows below the requested size. Only actual unique
+        # rows count towards the snapshot, including cities outside this region.
+        while total is None or len(seen) < total:
             params = {
                 "serviceKey": self.kapt_key,
                 "pageNo": page,
                 "numOfRows": num,
-                "_type": "json",
             }
 
             try:
-                r = self.kapt_get(KAPT_LIST_URL, params=params, timeout=60)
-                r.raise_for_status()
-                root = r.json()
+                root = self._kapt_response(KAPT_LIST_URL, params, timeout=60)
+                response = root.get("response", root) if isinstance(root, dict) else None
+                if not isinstance(response, dict):
+                    raise RuntimeError("K-apt 응답에 response 객체가 없습니다")
 
-                body = root.get("response", {}).get("body", {})
-                total = int(body.get("totalCount") or 0)
+                header = response.get("header") or {}
+                result_code = str(header.get("resultCode") or "").strip()
+                if result_code and result_code not in {"00", "0", "0000"}:
+                    result_msg = str(header.get("resultMsg") or "응답 오류").strip()
+                    raise RuntimeError(f"K-apt API 오류 {result_code}: {result_msg}")
+
+                body = response.get("body")
+                if not isinstance(body, dict) or "totalCount" not in body:
+                    raise RuntimeError("K-apt 응답에 body.totalCount가 없습니다")
+                observed = int(body.get("totalCount") or 0)
+                if observed <= 0 or (total is not None and total != observed):
+                    raise RuntimeError("K-apt 전체 목록 건수가 비었거나 조회 중 변경됐습니다")
+                if int(body.get("pageNo", page)) != page:
+                    raise RuntimeError("K-apt 목록 페이지 순서 오류")
+                total = observed
 
                 items_raw = body.get("items", [])
 
                 if isinstance(items_raw, dict):
-                    items_any = items_raw.get("item", [])
+                    items_any = items_raw.get("item", items_raw if "kaptCode" in items_raw else [])
                 elif isinstance(items_raw, list):
                     items_any = items_raw
                 else:
@@ -3331,41 +2619,59 @@ class AptFinderGenerator:
                 if isinstance(items_any, dict):
                     items_any = [items_any]
 
-                if not isinstance(items_any, list) or not items_any:
-                    break
-
+                if not isinstance(items_any, list):
+                    raise RuntimeError(f"K-apt items 형식 오류: {type(items_any).__name__}")
+                if not items_any or len(seen) + len(items_any) > total:
+                    raise RuntimeError("K-apt 전체 건수와 수신 건수가 일치하지 않습니다")
                 for obj in items_any:
                     if not isinstance(obj, dict):
-                        continue
-
-                    address = " ".join(
-                        str(obj.get(k, "")).strip()
-                        for k in ["as1", "as2", "as3", "as4"]
-                        if str(obj.get(k, "")).strip()
-                    )
-
-                    if not self.is_target_address(address, sido, sigungu):
-                        continue
-
-                    name = obj.get("kaptName") or obj.get("kaptNm") or ""
-                    kapt_code = obj.get("kaptCode") or ""
-
-                    if not name:
-                        continue
-
-                    detail = self.fetch_kapt_detail(kapt_code, obj, now, sido, sigungu)
-                    results.append(detail)
-
-                print(f"  K-apt page {page} 누적 {len(results)}")
+                        raise RuntimeError("K-apt 목록 항목 형식 오류")
+                    code = str(obj.get("kaptCode") or "").strip()
+                    if not code or code in seen:
+                        raise RuntimeError("K-apt 단지코드 누락 또는 중복")
+                    seen.add(code)
+                    records.append((self.address_from_list(obj), obj))
+                print(f"  K-apt page {page} 누적 {len(seen)}/{total}")
                 page += 1
-                time.sleep(0.2)
-
+                if len(seen) < total:
+                    time.sleep(0.2)
             except QuotaStop:
                 raise
             except Exception as e:
-                print(f"  K-apt 수집 실패 page={page}: {e}")
-                break
+                raise RuntimeError(f"K-apt 전국 목록 조회 중단 / page={page} / {type(e).__name__}") from None
 
+        if not any(len(address.split()) >= 2 for address, _ in records):
+            raise RuntimeError("K-apt 목록의 지역 식별 정보를 확인할 수 없습니다.")
+        self._kapt_national = records
+        return records
+
+    def _kapt_response(self, operation: str, params: dict, timeout: int):
+        for attempt in range(2):
+            try:
+                r = self.kapt_get(operation, params=params, timeout=timeout)
+                r.raise_for_status()
+                return r.json()
+            except OSError as error:
+                status = getattr(getattr(error, "response", None), "status_code", 0) or 0
+                if attempt or 400 <= status < 500:
+                    raise
+                time.sleep(0.5)
+
+    def fetch_kapt_region(self, sido: str, sigungu: str) -> List[ComplexItem]:
+        results = []
+        for address, obj in self._national_list():
+            if not self.is_target_address(address, sido, sigungu):
+                continue
+            code = obj.get("kaptCode")
+            if not valid_kapt_code(code) or not (obj.get("kaptName") or obj.get("kaptNm")):
+                raise RuntimeError("K-apt 목록의 단지명 또는 단지코드 형식 오류")
+            try:
+                detail = self.fetch_kapt_detail(code, obj, int(time.time() * 1000), sido, sigungu)
+            except Exception:
+                # A fresh attempt after an interrupted detail scan rechecks the index.
+                self._kapt_national = None
+                raise
+            results.append(detail)
         print(f"K-apt 결과: {len(results)}개")
         return self.merge_items(results)
 
@@ -3377,48 +2683,99 @@ class AptFinderGenerator:
             params = {
                 "serviceKey": self.kapt_key,
                 "kaptCode": kapt_code,
-                "_type": "json",
             }
-            r = self.kapt_get(KAPT_DETAIL_URL, params=params, timeout=40)
-            r.raise_for_status()
-            root = r.json()
-            body = root.get("response", {}).get("body", {})
-            item = body.get("item") or body.get("items", {}).get("item") or {}
-            if not isinstance(item, dict):
+            root = self._kapt_response(KAPT_DETAIL_URL, params, timeout=40)
+            response = root.get("response", root)
+            header = response.get("header") or {}
+            body = response.get("body") or {}
+            result_code = str(header.get("resultCode", "00")).strip()
+            if result_code in {"03", "3"}:
                 return self.item_from_kapt_list(fallback, now, sido, sigungu)
-
-            name = item.get("kaptName") or item.get("kaptNm") or fallback.get("kaptName") or fallback.get("kaptNm") or ""
-            address = item.get("doroJuso") or item.get("kaptAddr") or self.address_from_list(fallback)
-            phone = normalize_phone(item.get("kaptTel") or item.get("kaptTelNo") or "")
+            if result_code not in {"00", "0", "0000"}:
+                raise RuntimeError("K-apt 상세 응답 상태 오류")
+            item = body.get("item") or body.get("items")
+            if isinstance(item, dict) and "item" in item:
+                item = item["item"]
+            if isinstance(item, list) and len(item) == 1:
+                item = item[0]
+            if not isinstance(item, dict) or not item:
+                raise RuntimeError("K-apt 상세 응답이 비었거나 여러 건입니다")
+            if (not valid_kapt_code(kapt_code) or item.get("kaptCode") != kapt_code
+                    or fallback.get("kaptCode", kapt_code) != kapt_code):
+                return self.item_from_kapt_list(fallback, now, sido, sigungu)
+            name = (item.get("kaptName") or item.get("kaptNm") or "").strip()
+            expected = fallback.get("kaptName") or fallback.get("kaptNm") or ""
+            road = (item.get("doroJuso") or "").strip()
+            lot = (item.get("kaptAddr") or "").strip()
+            road = self._clean_kapt_address(road, name)
+            lot = self._clean_kapt_address(lot, name)
+            if not name or not self._names_match(name, expected):
+                return self.item_from_kapt_list(fallback, now, sido, sigungu)
+            if not (road or lot) or not all(self.is_target_address(a, sido, sigungu) for a in (road, lot) if a):
+                return self.item_from_kapt_list(fallback, now, sido, sigungu)
+            # Check the list's legal dong and any full list address against the detail.
+            # The API may split a district differently across as2/as3/as4.
+            listed = self.address_from_list(fallback)
+            if listed and not self.is_target_address(listed, sido, sigungu):
+                return self.item_from_kapt_list(fallback, now, sido, sigungu)
+            if fallback.get("bjdCode") and item.get("bjdCode") and str(fallback["bjdCode"]) != str(item["bjdCode"]):
+                return self.item_from_kapt_list(fallback, now, sido, sigungu)
+            listed_area = [w for w in listed.split()[2:] if re.fullmatch(r"[가-힣0-9]+(?:구|읍|면)", w)]
+            if any(w not in (road + " " + lot).split() for w in listed_area):
+                return self.item_from_kapt_list(fallback, now, sido, sigungu)
+            listed_road = self._clean_kapt_address((fallback.get("doroJuso") or "").strip(), expected)
+            if listed_road and road:
+                identity = ComplexItem(name=name, sido=sido, city=sigungu, roadAddress=road, jibunAddress=lot)
+                listed_address = self._address_pair(identity, listed_road, "")
+                if not listed_address or listed_address[0] != self._address_key(road, sido, sigungu, "road"):
+                    return self.item_from_kapt_list(fallback, now, sido, sigungu)
+            if lot:
+                dongs = [part for part in listed.split()[2:] if re.fullmatch(r"[가-힣0-9]+(?:동|리|가)", part)]
+                if dongs and dongs[-1] not in lot.split():
+                    return self.item_from_kapt_list(fallback, now, sido, sigungu)
+            for key, detail in [("road", road), ("jibun", lot)]:
+                listed_key = self._address_key(listed, sido, sigungu, key)
+                if listed_key and listed_key != self._address_key(detail, sido, sigungu, key):
+                    return self.item_from_kapt_list(fallback, now, sido, sigungu)
+            proof_lot = lot
+            if road and lot and not self._address_key(lot, sido, sigungu, "jibun"):
+                # Retain the original numbered road as the sole phone evidence.
+                # A repaired secondary address may help search, not authenticate a phone.
+                repaired = self._complete_partial_lot(road, lot, name, sido, sigungu)
+                if repaired:
+                    lot, proof_lot = repaired, ""
+            address = self.build_dual_address(road, lot)
             households = str(item.get("kaptdaCnt") or item.get("hoCnt") or "").split(".")[0]
-
             out = ComplexItem(
-                kaptCode=kapt_code,
-                name=name,
-                type=self.infer_type(item.get("codeAptNm", "")),
-                city=sigungu,
-                sido=sido,
-                district=self.extract_district(address),
-                dong=self.extract_dong(address),
-                address=address,
-                phone=phone,
+                kaptCode=kapt_code, name=name, type=self.infer_type(item.get("codeAptNm", "")),
+                city=sigungu, sido=sido, district=self.extract_district(address), dong=self.extract_dong(lot),
+                address=address, roadAddress=road, jibunAddress=lot,
                 households=households if households.isdigit() else "",
-                source="공공데이터 K-apt",
-                verifiedAt="공공데이터 K-apt",
-                detailUpdatedAt=now,
-                listUpdatedAt=now,
-                phoneStatus="CONFIRMED" if phone else "UNKNOWN",
-                confidenceScore=100 if phone else 0,
+                source="공공데이터 K-apt", detailUpdatedAt=now, listUpdatedAt=now,
             )
-            if phone:
-                self.add_phone_candidate(out, phone, "공공데이터 K-apt", 100, "kaptTel")
-            return out
+            # JSON integers cannot retain the leading domestic trunk zero.
+            # Apply this conversion only to official typed office fields. Never
+            # infer an area code from arbitrary digit strings or map results.
+            values = [item[k] for k in ("kaptTel", "kaptTelNo") if item.get(k)]
+            numbers = {normalize_phone("0" + str(v) if type(v) is int else v) for v in values}
+            fax = item.get("kaptFax")
+            fax = normalize_phone("0" + str(fax) if type(fax) is int else fax)
+            if len(numbers) == 1 and "" not in numbers and fax not in numbers:
+                self._accept_proof(out, {
+                    "kind": "KAPT", "version": 1, "code": kapt_code, "name": name,
+                    "roadAddress": road, "jibunAddress": proof_lot, "observedAt": now,
+                    "number": next(iter(numbers))
+                })
+            elif numbers:
+                out.phoneConflict = True
+            return self.finalize_phone_fields(out)
 
         except QuotaStop:
             raise
         except Exception as e:
-            print(f"  K-apt 상세 실패: {kapt_code} / {e}")
-            return self.item_from_kapt_list(fallback, now, sido, sigungu)
+            # An unavailable official detail must never publish an apparently
+            # complete region. The unchanged region is safe to retry.
+            raise RuntimeError(f"K-apt 상세 조회 실패 {kapt_code} / {type(e).__name__}") from None
 
     def item_from_kapt_list(self, obj: dict, now: int, sido: str, sigungu: str) -> ComplexItem:
         address = self.address_from_list(obj)
@@ -3432,7 +2789,7 @@ class AptFinderGenerator:
             dong=self.extract_dong(address),
             address=address,
             source="공공데이터 K-apt",
-            verifiedAt="목록정보",
+            verifiedAt="",
             listUpdatedAt=now,
         )
 
@@ -3760,15 +3117,13 @@ class AptFinderGenerator:
                         phone = normalize_phone(p.get("phone") or "")
 
                         place_key = (
-                            self.normalize_for_key(name),
-                            self.normalize_for_key(road or jibun),
+                            name, road, jibun, phone, category,
                         )
                         if place_key in seen_place_keys:
                             continue
                         seen_place_keys.add(place_key)
 
                         candidate_text = f"{name} {category} {address}"
-                        debug_text = f"{keyword} {name} {category} {address}"
                         score = self.housing_name_score(candidate_text)
 
                         strong_kakao_housing = (
@@ -3780,7 +3135,7 @@ class AptFinderGenerator:
                         reason = ""
                         if not self.is_target_address(address, sido, sigungu):
                             reason = "지역불일치"
-                        elif self.is_trash_place(debug_text) and not strong_kakao_housing:
+                        elif self.is_trash_place(name) or BAD_POI.search(name) or OFFICE_REJECT_NAME.search(name):
                             reason = "비주거업종필터"
                         elif score < 70 and not strong_kakao_housing:
                             reason = f"주거후보점수부족:{score}"
@@ -3818,16 +3173,11 @@ class AptFinderGenerator:
                             address=self.build_dual_address(road, jibun, address),
                             roadAddress=road,
                             jibunAddress=jibun,
-                            phone=phone,
                             source="카카오 장소검색",
-                            verifiedAt="카카오 장소검색",
-                            phoneStatus="CONFIRMED" if phone else "UNKNOWN",
-                            confidenceScore=60 if phone else 0,
                             addressQuality="ROAD_AND_JIBUN" if road and jibun else ("ROAD_ONLY" if road else ("JIBUN_ONLY" if jibun else "RAW")),
                         )
                         item.sharedKey = self.make_shared_key(item)
-                        if phone:
-                            self.add_phone_candidate(item, phone, "카카오 장소검색", 60, keyword)
+                        self._accept_proof(item, self._poi_proof("KAKAO", p))
                         out.append(item)
                         accepted_count += 1
 
@@ -3860,7 +3210,7 @@ class AptFinderGenerator:
             r = self.naver_get(
                 NAVER_LOCAL_URL,
                 headers=self.naver_headers,
-                params={"query": keyword, "display": 20, "start": 1},
+                params={"query": keyword, "display": 5, "start": 1},
                 timeout=20,
             )
             r.raise_for_status()
@@ -3874,14 +3224,13 @@ class AptFinderGenerator:
                 category = p.get("category") or ""
                 phone = normalize_phone(p.get("telephone") or "")
                 candidate_text = f"{name} {category} {address}"
-                debug_text = f"{keyword} {name} {category} {address}"
                 score = self.housing_name_score(candidate_text)
 
                 status = "REJECTED"
                 reason = ""
                 if not self.is_target_address(address, sido, sigungu):
                     reason = "지역불일치"
-                elif self.is_trash_place(debug_text):
+                elif self.is_trash_place(name) or BAD_POI.search(name) or OFFICE_REJECT_NAME.search(name):
                     reason = "비주거업종필터"
                 elif score < 70:
                     reason = f"주거후보점수부족:{score}"
@@ -3903,7 +3252,7 @@ class AptFinderGenerator:
                     phone=phone,
                     reason=f"rank={rank};{reason}",
                     score=score,
-                    params={"query": keyword, "display": 20, "start": 1},
+                    params={"query": keyword, "display": 5, "start": 1},
                 )
 
                 if status != "ACCEPTED":
@@ -3919,15 +3268,10 @@ class AptFinderGenerator:
                     address=self.build_dual_address(road, jibun, address),
                     roadAddress=road,
                     jibunAddress=jibun,
-                    phone=phone,
                     source="네이버 장소검색",
-                    verifiedAt="네이버 장소검색",
-                    phoneStatus="CONFIRMED" if phone else "UNKNOWN",
-                    confidenceScore=90 if phone else 0,
                     addressQuality="ROAD_AND_JIBUN" if road and jibun else ("ROAD_ONLY" if road else ("JIBUN_ONLY" if jibun else "RAW")),
                 )
-                if phone:
-                    self.add_phone_candidate(item, phone, "네이버 Local", 90, keyword)
+                self._accept_proof(item, self._poi_proof("NAVER", p))
                 out.append(item)
                 accepted_count += 1
         except QuotaStop:
@@ -3936,1181 +3280,239 @@ class AptFinderGenerator:
             print(f"  네이버 Local 실패 {keyword}: {e}")
             self.log_discovery_event(
                 sido, sigungu, "네이버Local", keyword, 1,
-                status="ERROR", reason=str(e), params={"query": keyword, "display": 20, "start": 1}
+                status="ERROR", reason=str(e), params={"query": keyword, "display": 5, "start": 1}
             )
 
         if debug_keyword or accepted_count > 0:
             print(f"  네이버 후보검색: '{keyword}' 결과 {total_docs}개 / 채택 {accepted_count}개")
         return out
 
-    def has_strong_existing_phone(self, item: ComplexItem) -> bool:
-        """K-apt/기존 수집 번호가 이미 충분히 믿을 만한지 판단한다."""
-        if not item.phone:
-            return False
+    def _poi_proof(self, kind: str, obj: dict):
+        kakao = kind == "KAKAO"
+        return {
+            "version": 1, "kind": kind,
+            "code": str(obj.get("id") or "") if kakao else "",
+            "name": clean_html(obj.get("place_name" if kakao else "title") or ""),
+            "roadAddress": (obj.get("road_address_name" if kakao else "roadAddress") or "").strip(),
+            "jibunAddress": (obj.get("address_name" if kakao else "address") or "").strip(),
+            "number": normalize_phone(obj.get("phone" if kakao else "telephone")),
+            "observedAt": int(time.time() * 1000),
+            "category": obj.get("category_name" if kakao else "category") or "",
+        }
 
-        if item.phoneStatus == "CONFIRMED" or int(item.confidenceScore or 0) >= 85:
-            return True
-
-        text = f"{item.source or ''} {item.verifiedAt or ''}"
-        if "K-apt" in text or "공공데이터" in text:
-            return True
-
-        for c in item.phoneCandidates or []:
-            if normalize_phone(c.get("number", "")) == normalize_phone(item.phone):
-                counts = c.get("sourceCounts") if isinstance(c.get("sourceCounts"), dict) else {}
-                if int(counts.get("K-apt") or 0) > 0:
-                    return True
-
-        return False
-
-    def smart_phone_keywords(self, item: ComplexItem, strong_existing_phone: bool = False) -> List[str]:
-        """전화번호 보강용 검색어를 호출 효율 순서로 재정렬한다."""
-        keywords = self.phone_keywords(item)
-
-        def priority(kw: str) -> int:
-            score = 0
-            if item.jibunAddress and item.jibunAddress in kw:
-                score += 80
-            if item.roadAddress and item.roadAddress in kw:
-                score += 70
-            if item.dong and item.dong in kw:
-                score += 40
-            if item.city and item.city in kw:
-                score += 30
-            if "관리사무소" in kw:
-                score += 20
-            if "관리실" in kw:
-                score += 12
-            if "전화번호" in kw:
-                score += 8
-            if item.name and item.name in kw:
-                score += 10
-            return score
-
-        ordered = sorted(list(dict.fromkeys(keywords)), key=priority, reverse=True)
-
-        if strong_existing_phone:
-            # 이미 K-apt 등 신뢰도 높은 번호가 있으면 카카오는 상위 2개 검색어만 사용한다.
-            return ordered[:2]
-
-        return ordered
-
-    def naver_land_area_prefixes(self, item: ComplexItem) -> List[str]:
-        prefixes = REGION_PHONE_PREFIXES.get(item.sido or "", [])
-        if prefixes:
-            return prefixes
-        return []
-
-    def is_bad_naver_land_phone(self, phone: str) -> bool:
-        phone = normalize_phone(phone)
-        if not phone:
-            return True
-        if phone.startswith("000-"):
-            return True
-        if phone.startswith("010-"):
-            return True
-        if phone in {"000-0000-0000", "010-0000-1000", "012-345-6789"}:
-            return True
-        return False
-
-    def naver_land_match_text(self, value: str) -> str:
-        """네이버부동산 검색 결과의 주소/단지명 검증용 정규화."""
-        text = html.unescape(value or "")
-        text = text.replace("\\u003C", "<").replace("\\u003E", ">")
-        text = text.replace("\\\"", "\"")
-        return self.normalize_for_key(clean_html(text))
-
-    def naver_land_address_tokens(self, item: ComplexItem) -> List[str]:
-        """
-        도로명/지번 중 하나만 있어도 비교할 수 있게 핵심 주소 토큰을 만든다.
-        예: 권광로 55, 권광로55, 권선동 1330, 권선동1330 모두 같은 토큰으로 본다.
-        """
-        texts = [
-            item.roadAddress or "",
-            item.jibunAddress or "",
-            item.address or "",
-        ]
-        raw = "\n".join([x for x in texts if x])
-        tokens = []
-
-        for m in re.finditer(r"([가-힣0-9]+(?:로|길))\s*(\d+(?:-\d+)?)", raw):
-            tokens.append(f"{m.group(1)}{m.group(2)}")
-
-        for m in re.finditer(r"([가-힣0-9]+(?:동|읍|면))\s*(산\s*)?(\d+(?:-\d+)?)", raw):
-            san = "산" if m.group(2) else ""
-            tokens.append(f"{m.group(1)}{san}{m.group(3)}")
-
-        if item.dong:
-            tokens.append(item.dong)
-        else:
-            dong = self.extract_dong(raw)
-            if dong:
-                tokens.append(dong)
-
-        # 너무 짧은 토큰은 오탐이 많으므로 제거. 단, 동 이름은 허용한다.
-        out = []
-        for t in tokens:
-            key = self.normalize_for_key(t)
-            if not key:
-                continue
-            if len(key) >= 3 and key not in out:
-                out.append(key)
-        return out
-
-    def is_generic_complex_name_for_naver_land(self, name: str) -> bool:
-        """
-        현대/삼성/주공처럼 전국에 너무 흔한 이름은 주소 증거 없이 네이버부동산 번호를 채택하지 않는다.
-        """
-        key = self.normalize_for_key(self.clean_complex_name_for_query(name or ""))
-        if not key:
-            return True
-        if len(key) <= 4:
-            return True
-
-        generic_words = [
-            "현대", "삼성", "대우", "주공", "한신", "한양", "우성", "벽산", "동부", "대림",
-            "금호", "쌍용", "극동", "삼익", "삼환", "청구", "우방", "풍림", "부영", "럭키",
-            "동아", "신동아", "성원", "일성", "라이프", "미주", "대주", "한라", "대원",
-        ]
-        return key in [self.normalize_for_key(x) for x in generic_words]
-
-    def naver_land_context_score(self, item: ComplexItem, chunk: str, page_text: str, query: str) -> Tuple[int, List[str]]:
-        """
-        네이버부동산 검색 HTML에서 관리사무소 주변 번호를 채택하기 전 검증한다.
-        목적: 이름만 비슷한 다른 단지, 현대자동차공업사 같은 비주거 결과, 광고/샘플 번호 오염 방지.
-        """
-        chunk_key = self.naver_land_match_text(chunk)
-        page_key = self.naver_land_match_text(page_text)
-        query_key = self.naver_land_match_text(query)
-
-        score = 0
-        reasons = []
-
-        name = (item.name or "").strip()
-        clean_name = self.clean_complex_name_for_query(name)
-        name_keys = []
-        for n in [name, clean_name]:
-            k = self.normalize_for_key(n)
-            if k and k not in name_keys:
-                name_keys.append(k)
-
-        # 이름 증거: chunk 안에서 확인되면 강함, page 전체만 있으면 약함.
-        for nk in name_keys:
-            if nk and nk in chunk_key:
-                score += 4
-                reasons.append("name_in_context")
-                break
-        else:
-            for nk in name_keys:
-                if nk and nk in page_key:
-                    score += 1
-                    reasons.append("name_in_page")
-                    break
-
-        # 주소 증거: 도로명/지번 토큰은 강한 증거, 동/시군구는 보조 증거.
-        address_hit = False
-        for token in self.naver_land_address_tokens(item):
-            if token in chunk_key:
-                score += 6
-                address_hit = True
-                reasons.append(f"addr_in_context:{token}")
-                break
-            if token in page_key:
-                score += 4
-                address_hit = True
-                reasons.append(f"addr_in_page:{token}")
-                break
-
-        city_key = self.normalize_for_key(item.city or "")
-        district_key = self.normalize_for_key(item.district or "")
-        dong_key = self.normalize_for_key(item.dong or self.extract_dong(item.address or item.jibunAddress or item.roadAddress or ""))
-
-        if city_key and (city_key in chunk_key or city_key in page_key or city_key in query_key):
-            score += 2
-            reasons.append("city")
-        if district_key and (district_key in chunk_key or district_key in page_key or district_key in query_key):
-            score += 2
-            reasons.append("district")
-        if dong_key and (dong_key in chunk_key or dong_key in page_key or dong_key in query_key):
-            score += 2
-            reasons.append("dong")
-
-        # 주거/부동산/관리사무소 맥락이 있어야 한다.
-        housing_words = [
-            "아파트", "오피스텔", "주상복합", "공동주택", "단지", "네이버부동산", "네이버페이부동산", "부동산", "매물",
-        ]
-        if any(self.normalize_for_key(w) in chunk_key for w in housing_words):
-            score += 3
-            reasons.append("housing_context")
-        if any(self.normalize_for_key(w) in chunk_key for w in NAVER_LAND_MANAGEMENT_KEYWORDS):
-            score += 3
-            reasons.append("management_context")
-
-        # 공업사/자동차/병원/학원 등 비주거 맥락이 섞이면 강하게 거절한다.
-        trash_words = [
-            "자동차", "공업사", "카센터", "정비소", "타이어", "세차", "렌트카", "중고차",
-            "병원", "의원", "약국", "학원", "교습소", "어린이집", "유치원", "음식점", "카페",
-            "편의점", "부동산중개", "공인중개사", "상가", "분양사무소",
-        ]
-        if any(self.normalize_for_key(w) in chunk_key for w in trash_words):
-            score -= 8
-            reasons.append("trash_context")
-
-        generic_name = self.is_generic_complex_name_for_naver_land(name)
-
-        # 현대아파트/주공아파트 같은 흔한 이름은 주소 또는 동/구 증거가 없으면 번호 교체 금지.
-        if generic_name:
-            if address_hit:
-                return score, reasons
-            if score >= 12 and ("city" in reasons or "district" in reasons) and "dong" in reasons and "housing_context" in reasons:
-                return score, reasons
-            return 0, reasons + ["generic_name_requires_address"]
-
-        # 고유성이 있는 단지명은 관리사무소+주거 맥락+지역/주소 중 하나가 있으면 허용.
-        if score >= 8 and "management_context" in reasons and (
-            address_hit or "city" in reasons or "district" in reasons or "dong" in reasons or "name_in_context" in reasons
-        ):
-            return score, reasons
-
-        return 0, reasons + ["weak_context"]
-
-    def collect_naver_land_context_phones(self, text: str, item: Optional[ComplexItem] = None, query: str = "") -> List[str]:
-        if not text:
+    def _lookup_pois(self, kind: str, query: str):
+        cache_key = (kind, query)
+        if cache_key in self.poi_cache:
+            return self.poi_cache[cache_key]
+        try:
+            if kind == "KAKAO":
+                # Read bounded continuations as one result. Never publish a number
+                # from a partial, repeating or explicitly truncated response.
+                data, snapshots = [], set()
+                for page in range(1, 4):
+                    response = self.kakao_get(KAKAO_KEYWORD_URL, headers=self.kakao_headers,
+                                              params={"query": query, "page": page, "size": 15}, timeout=20)
+                    response.raise_for_status()
+                    payload = response.json()
+                    batch = payload.get("documents") or []
+                    meta = payload.get("meta") or {}
+                    if not isinstance(batch, list) or not batch:
+                        return []
+                    fingerprint = json.dumps(batch, sort_keys=True, ensure_ascii=False)
+                    if fingerprint in snapshots:
+                        return []
+                    snapshots.add(fingerprint)
+                    data.extend(batch)
+                    if meta.get("is_end", True):
+                        if int(meta.get("total_count", len(data))) != len(data):
+                            return []
+                        break
+                else:
+                    return []
+            else:
+                response = self.naver_get(NAVER_LOCAL_URL, headers=self.naver_headers,
+                                          params={"query": query, "display": 5, "start": 1}, timeout=20)
+                response.raise_for_status()
+                payload = response.json()
+                data = payload.get("items", [])
+                if int(payload.get("total", len(data))) != len(data):
+                    return []
+            records = [self._poi_proof(kind, p) for p in data if isinstance(p, dict)]
+            self.poi_cache[cache_key] = records
+            return records
+        except QuotaStop:
+            raise
+        except Exception as exc:
+            print(f"  {kind} 구조화된 관리사무소 조회 실패: {type(exc).__name__}")
             return []
 
-        decoded = html.unescape(text or "")
-        decoded = decoded.replace("\\u003C", "<").replace("\\u003E", ">")
-        decoded = decoded.replace("\\\"", "\"")
+    def enrich_phone(self, item: ComplexItem, skip_web_phone: bool = False, use_kakao: bool = True,
+                     use_naver_local: bool = False, use_naver_web: bool = False) -> ComplexItem:
+        """Accept only explicit management offices in one structured record.
 
-        found = []
-        best_score_by_phone: Dict[str, int] = {}
-
-        for kw in NAVER_LAND_MANAGEMENT_KEYWORDS:
-            start = 0
-            while True:
-                idx = decoded.find(kw, start)
-                if idx == -1:
-                    break
-                left = max(0, idx - 550)
-                right = min(len(decoded), idx + 550)
-                chunk = decoded[left:right]
-
-                context_score = 99
-                reasons = []
-                if item is not None:
-                    context_score, reasons = self.naver_land_context_score(item, chunk, decoded, query)
-                    if context_score <= 0:
-                        if self.debug_discovery:
-                            print(f"  네이버부동산 번호 후보 거절: {item.name} / {kw} / {', '.join(reasons[-3:])}")
-                        start = idx + len(kw)
-                        continue
-
-                for phone in extract_all_phones(chunk):
-                    phone = normalize_phone(phone)
-                    if phone and not self.is_bad_naver_land_phone(phone):
-                        found.append(phone)
-                        best_score_by_phone[phone] = max(int(best_score_by_phone.get(phone) or 0), int(context_score))
-
-                start = idx + len(kw)
-
-        # 같은 번호가 여러 chunk에서 잡히면 순서 유지. 점수는 find 단계에서 반복횟수와 함께 반영한다.
-        return list(dict.fromkeys(found))
-
-    def naver_land_query_candidates(self, item: ComplexItem) -> List[str]:
-        name = (item.name or "").strip()
-        clean_name = self.clean_complex_name_for_query(name)
-        address = (item.roadAddress or item.jibunAddress or item.address or "").replace("\n", " ").strip()
-
-        names = list(dict.fromkeys([x for x in [name, clean_name] if x]))
-        queries = []
-        for n in names:
-            # 가장 정밀한 검색어부터 시도한다. 흔한 이름일수록 주소/지역이 들어간 검색어가 중요하다.
-            if address:
-                queries.append(f"{n} {address} 네이버 부동산 관리사무소")
-                queries.append(f"{n} {address} 관리사무소")
-            if item.city:
-                queries.append(f"{item.city} {n} 네이버 부동산 관리사무소")
-            if item.dong:
-                queries.append(f"{item.city} {item.dong} {n} 관리사무소")
-            queries.extend([
-                f"{n} 네이버 부동산 관리사무소",
-                f"{n} 관리사무소",
-                f"{n} 관리사무소 전화번호",
-            ])
-
-        return list(dict.fromkeys([q.strip() for q in queries if q.strip()]))[:6]
-
-    def find_phone_naver_land_management_all(self, item: ComplexItem) -> List[str]:
+        The historic web flags remain accepted by queue callers. Neither grants
+        permission to convert snippets, search HTML or a general POI into a phone.
         """
-        네이버 부동산 검색 영역에서 '관리사무소' 주변 번호만 추출한다.
-        K-apt가 없는 단지 또는 카카오로 먼저 발견된 단지의 대표번호 보정용이다.
-        단, 검색 HTML 안에서 단지명/주소/지역/주거 맥락이 확인되는 번호만 채택한다.
-        """
-        cache_key = self.normalize_for_key("|".join([
-            item.sido or "", item.city or "", item.name or "", item.roadAddress or "", item.jibunAddress or "", item.address or ""
-        ]))
-        if cache_key in self.naver_land_phone_cache:
-            return self.naver_land_phone_cache[cache_key]
-
-        prefixes = self.naver_land_area_prefixes(item)
-        counts: Dict[str, int] = {}
-
-        for q in self.naver_land_query_candidates(item):
-            try:
-                r = self.api_get(
-                    NAVER_LAND_SEARCH_URL,
-                    provider="네이버부동산 검색",
-                    headers=self.naver_land_headers,
-                    params={"where": "nexearch", "query": q},
-                    timeout=25,
-                    allow_redirects=True,
-                )
-                if r.status_code != 200:
-                    continue
-
-                phones = self.collect_naver_land_context_phones(r.text, item=item, query=q)
-
-                # 지역번호가 확실하면 해당 지역번호를 우선 채택한다.
-                if prefixes:
-                    phones = [p for p in phones if any(p.startswith(prefix + "-") for prefix in prefixes)]
-
-                for phone in phones:
-                    counts[phone] = int(counts.get(phone) or 0) + 1
-
-            except QuotaStop:
-                raise
-            except Exception as e:
-                if self.debug_discovery:
-                    print(f"  네이버부동산 관리사무소 검색 실패: {q} / {e}")
-            time.sleep(self.phone_enrich_sleep)
-
-        # 반복 출현 번호 우선, 그 다음 번호 오름차순.
-        result = sorted(counts.keys(), key=lambda p: (counts[p], p), reverse=True)
-        self.naver_land_phone_cache[cache_key] = result[:3]
-        return result[:3]
-
-    def enrich_phone(self, item: ComplexItem, skip_web_phone: bool = False, use_kakao: bool = True, use_naver_local: bool = False, use_naver_web: bool = False) -> ComplexItem:
-        # 기존 대표번호도 후보에 포함
-        if item.phone:
-            self.add_phone_candidate(item, item.phone, item.verifiedAt or item.source or "기존번호", item.confidenceScore or 70, "existing")
-
-        strong_existing_phone = self.has_strong_existing_phone(item)
-        keywords = self.smart_phone_keywords(item, strong_existing_phone=strong_existing_phone)
-
-        # 2순위: 네이버 부동산 관리사무소 번호.
-        # K-apt 번호가 없고, 네이버부동산 번호가 아직 없으면 카카오보다 먼저 확인한다.
-        if not skip_web_phone and not self.has_source_phone(item, "K-apt") and not self.has_source_phone(item, "네이버부동산"):
-            found_land = self.find_phone_naver_land_management_all(item)
-            for idx, phone in enumerate(found_land):
-                self.add_phone_candidate(
-                    item,
-                    phone,
-                    "네이버부동산 관리사무소",
-                    95 if idx == 0 else 90,
-                    "naver_land_management"
-                )
-            if found_land:
-                # 네이버부동산 번호를 찾았으면 카카오 후보는 대표번호 선정에서 밀리므로
-                # 기본 모드에서는 추가 카카오 전화검색을 생략한다.
-                return self.finalize_phone_fields(item)
-
-        if use_kakao:
-            kakao_calls = 0
-            new_kakao_numbers = 0
-            before_numbers = set(self._phone_set_for_merge(item))
-
-            for kw in keywords:
-                # 중요:
-                # 카카오 전화번호 보강은 검색결과 상위 15개를 전부 넣지 않는다.
-                # 반드시 현재 item의 도로명/지번 주소와 같은 장소로 확인된 결과만 후보로 추가한다.
-                # K-apt 등 강한 번호가 이미 있으면 카카오 호출은 검색어 2개까지만 사용한다.
-                found = self.find_phone_kakao_all(kw, item=item)
-                kakao_calls += 1
-
-                for phone in found:
-                    normalized = normalize_phone(phone)
-                    added = self.add_phone_candidate(item, phone, "카카오 주소일치 전화번호 보강", 60, kw)
-                    if added and normalized and normalized not in before_numbers:
-                        before_numbers.add(normalized)
-                        new_kakao_numbers += 1
-
-                if strong_existing_phone and (kakao_calls >= 2 or new_kakao_numbers >= 2):
+        self.finalize_phone_fields(item)
+        if not self.should_enrich_phone_item(item):
+            return item
+        base = OFFICE_SUFFIX.sub("", item.name.strip()).strip()
+        if not base or BAD_POI.search(base) or OFFICE_REJECT_NAME.search(base) or self.is_trash_place(base):
+            return item
+        # Try both title variants for properties whose official listing uses 관리실.
+        queries = [f"{item.city} {base} 관리사무소", f"{item.city} {base} 관리실"]
+        for kind, enabled in (("KAKAO", use_kakao), ("NAVER", use_naver_local)):
+            if not enabled:
+                continue
+            office_queries = list(queries)
+            if kind == "KAKAO":
+                location = item.roadAddress or item.jibunAddress
+                if location:
+                    office_queries.append(f"{location} {base} 관리사무소")
+            for i, query in enumerate(office_queries):
+                if i >= len(queries) and item.phone:
                     break
-
+                for proof in self._lookup_pois(kind, query):
+                    self._accept_proof(item, proof)
+                    if item.phoneConflict:
+                        return item
                 time.sleep(self.phone_enrich_sleep)
-
-        if use_naver_local:
-            for kw in keywords:
-                # 네이버 Local도 같은 주소/같은 지번으로 확인된 번호만 추가한다.
-                found = self.find_phone_naver_local_all(kw, item=item)
-                for phone in found:
-                    self.add_phone_candidate(item, phone, "네이버 Local 주소일치 전화번호 보강", 40, kw)
-                time.sleep(self.phone_enrich_sleep)
-
-        if use_naver_web and not skip_web_phone:
-            for kw in keywords:
-                # 웹/블로그/카페/114On 스니펫은 주소가 없을 수 있으므로
-                # 단지명 또는 지번/도로명 일부가 스니펫에 같이 잡힌 경우만 후보로 쓴다.
-                found = self.find_phone_naver_web_sources_all(kw, item=item)
-                for phone, source in found:
-                    self.add_phone_candidate(item, phone, source, 85 if "114" in source else 40, kw)
-                time.sleep(self.phone_enrich_sleep)
-
         return self.finalize_phone_fields(item)
 
-    def _same_complex_address_match(self, item: ComplexItem, road: str = "", jibun: str = "", place_name: str = "") -> bool:
-        """
-        전화번호 후보 추가용 강한 매칭.
-        후보 단지 수집은 넓게 하되, 전화번호는 주변 단지 번호가 섞이지 않도록
-        도로명/지번/건물번호가 현재 item과 같을 때만 통과시킨다.
-        """
-        candidate_text = " ".join([road or "", jibun or ""]).strip()
-        item_text = self._item_address_text_for_merge(item)
-
-        if not candidate_text:
-            return False
-
-        item_addr = self.normalize_for_key(item_text)
-        cand_addr = self.normalize_for_key(candidate_text)
-
-        if item_addr and cand_addr and (item_addr == cand_addr or item_addr in cand_addr or cand_addr in item_addr):
-            return True
-
-        item_lot = self._lot_key_for_merge(item_text)
-        cand_lot = self._lot_key_for_merge(candidate_text)
-
-        if item_lot and cand_lot and item_lot == cand_lot:
-            return True
-
-        # 주소가 부족한 일부 장소 결과 보조. 이름이 거의 완전 일치할 때만 허용한다.
-        old_name = self._name_key_for_merge(item.name)
-        new_name = self._name_key_for_merge(place_name)
-        if old_name and new_name:
-            ratio = SequenceMatcher(None, old_name, new_name).ratio()
-            if ratio >= 0.94 or old_name == new_name:
-                return True
-
-        return False
-
-    def _web_snippet_matches_item(self, item: ComplexItem, snippet: str) -> bool:
-        text_key = self.normalize_for_key(snippet or "")
-        if not text_key:
-            return False
-
-        name_key = self._name_key_for_merge(item.name)
-        clean_name = self._name_key_for_merge(self.clean_complex_name_for_query(item.name))
-        lot_key = self._lot_key_for_merge(self._item_address_text_for_merge(item))
-
-        if lot_key and lot_key in text_key:
-            return True
-
-        for addr in [item.jibunAddress, item.roadAddress, item.address]:
-            addr_key = self.normalize_for_key(addr or "")
-            if addr_key and len(addr_key) >= 8 and addr_key in text_key:
-                return True
-
-        if name_key and len(name_key) >= 3 and name_key in text_key:
-            return True
-
-        if clean_name and len(clean_name) >= 3 and clean_name in text_key:
-            return True
-
-        return False
-
-    def find_phone_kakao_all(self, keyword: str, item: Optional[ComplexItem] = None) -> List[str]:
-        cache_key = f"phone|{self.normalize_for_key(keyword)}"
-        if cache_key in self.kakao_phone_search_cache:
-            return list(self.kakao_phone_search_cache[cache_key])
-
-        out = []
-        try:
-            r = self.kakao_get(
-                KAKAO_KEYWORD_URL,
-                headers=self.kakao_headers,
-                params={"query": keyword, "page": 1, "size": 10},
-                timeout=20
-            )
-            r.raise_for_status()
-            for p in r.json().get("documents", []):
-                phone = normalize_phone(p.get("phone") or "")
-                if not phone:
-                    continue
-
-                if item is not None:
-                    place_name = (p.get("place_name") or "").strip()
-                    road = (p.get("road_address_name") or "").strip()
-                    jibun = (p.get("address_name") or "").strip()
-                    if not self._same_complex_address_match(item, road=road, jibun=jibun, place_name=place_name):
-                        continue
-
-                out.append(phone)
-        except QuotaStop:
-            raise
-        except Exception as e:
-            print(f"  카카오 전화검색 실패: {keyword} / {e}")
-
-        result = list(dict.fromkeys(out))
-        self.kakao_phone_search_cache[cache_key] = result
-        return result
-
-    def find_phone_naver_local_all(self, keyword: str, item: Optional[ComplexItem] = None) -> List[str]:
-        out = []
-        try:
-            r = self.naver_get(
-                NAVER_LOCAL_URL,
-                headers=self.naver_headers,
-                params={"query": keyword, "display": 10, "start": 1},
-                timeout=20
-            )
-            r.raise_for_status()
-            for p in r.json().get("items", []):
-                phone = normalize_phone(p.get("telephone") or "")
-                if not phone:
-                    continue
-
-                if item is not None:
-                    place_name = clean_html(p.get("title", ""))
-                    road = (p.get("roadAddress") or "").strip()
-                    jibun = (p.get("address") or "").strip()
-                    if not self._same_complex_address_match(item, road=road, jibun=jibun, place_name=place_name):
-                        continue
-
-                out.append(phone)
-        except QuotaStop:
-            raise
-        except Exception as e:
-            print(f"  네이버 전화검색 실패: {keyword} / {e}")
-        return list(dict.fromkeys(out))
-
-    def find_phone_naver_web_sources_all(self, keyword: str, item: Optional[ComplexItem] = None) -> List[Tuple[str, str]]:
-        out: List[Tuple[str, str]] = []
-        for url, api_name in [
-            (NAVER_WEB_URL, "네이버 웹검색"),
-            (NAVER_BLOG_URL, "네이버 블로그검색"),
-            (NAVER_CAFE_URL, "네이버 카페검색"),
-        ]:
-            try:
-                r = self.naver_get(
-                    url,
-                    headers=self.naver_headers,
-                    params={"query": keyword, "display": 10, "start": 1},
-                    timeout=20
-                )
-                r.raise_for_status()
-                for p in r.json().get("items", []):
-                    title = clean_html(p.get("title", ""))
-                    desc = clean_html(p.get("description", ""))
-                    link = p.get("link", "") or ""
-                    text = f"{title} {desc}"
-
-                    if item is not None and not self._web_snippet_matches_item(item, text):
-                        continue
-
-                    source = api_name
-                    if "114" in title or "114" in desc or "114.co.kr" in link:
-                        source = "114On/네이버 스니펫"
-
-                    for phone in extract_all_phones(text):
-                        out.append((phone, source))
-
-            except QuotaStop:
-                raise
-            except Exception as e:
-                print(f"  네이버 웹 전화검색 실패: {keyword} / {e}")
-            time.sleep(self.phone_enrich_sleep)
-
-        # 번호+출처 기준 중복 제거
-        seen = set()
-        dedup = []
-        for phone, source in out:
-            key = (phone, source)
-            if key in seen:
-                continue
-            seen.add(key)
-            dedup.append((phone, source))
-        return dedup
-
-    # 구버전 함수명 호환
-    def find_phone_kakao(self, keyword: str) -> str:
-        phones = self.find_phone_kakao_all(keyword)
-        return phones[0] if phones else ""
-
-    def find_phone_naver_local(self, keyword: str) -> str:
-        phones = self.find_phone_naver_local_all(keyword)
-        return phones[0] if phones else ""
-
-    def find_phone_naver_web_sources(self, keyword: str) -> str:
-        found = self.find_phone_naver_web_sources_all(keyword)
-        return found[0][0] if found else ""
-
-    def phone_keywords(self, item: ComplexItem) -> List[str]:
-        clean_name = (
-            item.name
-            .replace("아파트", "")
-            .replace("오피스텔", "")
-            .replace("주상복합", "")
-            .replace("생활형숙박시설", "")
-            .replace("관리사무소", "")
-            .replace("관리실", "")
-            .replace("관리단", "")
-            .strip()
-        )
-
-        base = [
-            f"{item.name} 관리사무소",
-            f"{item.name} 관리실",
-            f"{item.name} 관리단",
-            f"{item.name} 전화번호",
-            f"{clean_name} 관리사무소",
-            f"{clean_name} 관리실",
-            f"{clean_name} 관리단",
-            f"{clean_name} 전화번호",
-            f"{item.city} {clean_name} 관리사무소",
-            f"{item.city} {clean_name} 관리실",
-        ]
-
-        if item.district:
-            base.append(f"{item.city} {item.district} {clean_name} 관리사무소")
-        if item.dong:
-            base.append(f"{item.dong} {clean_name} 관리사무소")
-
-        address_candidates = []
-        if item.roadAddress:
-            address_candidates.append(item.roadAddress)
-        if item.jibunAddress:
-            address_candidates.append(item.jibunAddress)
-        if item.address:
-            address_candidates.extend([x.strip() for x in item.address.splitlines() if x.strip()])
-
-        for addr in list(dict.fromkeys(address_candidates)):
-            base.append(f"{addr} 관리사무소")
-            base.append(f"{addr} 관리실")
-            base.append(f"{addr} 전화번호")
-
-        return list(dict.fromkeys([x.strip() for x in base if x.strip()]))
-
-    def _source_rank_for_name(self, source: str) -> int:
-        label = self.normalize_source_label(source or "")
-        if label == "K-apt":
-            return 100
-        if label == "네이버부동산":
-            return 90
-        if label == "114On":
-            return 80
-        if label == "카카오":
-            return 70
-        if label == "네이버":
-            return 60
-        if label == "사용자제보":
-            return 95
-        return 10
-
-    def _alias_source_text(self, item: ComplexItem) -> str:
-        return self.normalize_source_label(item.source or item.verifiedAt or "기존")
-
-    def _ensure_aliases(self, item: ComplexItem) -> None:
-        if not hasattr(item, "aliases") or not isinstance(item.aliases, list):
-            item.aliases = []
-
-        name = (item.name or "").strip()
-        if not name:
-            return
-
-        source = self._alias_source_text(item)
-        key = (self.normalize_for_key(name), source)
-
-        existing = set()
-        for a in item.aliases:
-            if not isinstance(a, dict):
-                continue
-            existing.add((self.normalize_for_key(a.get("name", "")), self.normalize_source_label(a.get("source", ""))))
-
-        if key not in existing:
-            item.aliases.append({"name": name, "source": source})
-
-    def _add_alias(self, item: ComplexItem, name: str, source: str) -> None:
-        name = (name or "").strip()
-        if not name:
-            return
-
-        if not hasattr(item, "aliases") or not isinstance(item.aliases, list):
-            item.aliases = []
-
-        source_label = self.normalize_source_label(source or "기존")
-        key = (self.normalize_for_key(name), source_label)
-
-        for a in item.aliases:
-            if not isinstance(a, dict):
-                continue
-            old_key = (
-                self.normalize_for_key(a.get("name", "")),
-                self.normalize_source_label(a.get("source", "")),
-            )
-            if old_key == key:
-                return
-
-        item.aliases.append({"name": name, "source": source_label})
-
-    def _choose_representative_name(self, old: ComplexItem, item: ComplexItem) -> str:
-        """
-        대표명은 K-apt 우선.
-        단, 모든 출처 이름은 aliases에 남긴다.
-        """
-        old_name = (old.name or "").strip()
-        new_name = (item.name or "").strip()
-        if not old_name:
-            return new_name
-        if not new_name:
-            return old_name
-
-        old_rank = self._source_rank_for_name(old.source or old.verifiedAt)
-        new_rank = self._source_rank_for_name(item.source or item.verifiedAt)
-
-        old_bad = any(x in old_name for x in ["관리사무소", "관리사무실", "관리실", "관리단"])
-        new_bad = any(x in new_name for x in ["관리사무소", "관리사무실", "관리실", "관리단"])
-
-        if new_rank > old_rank:
-            return new_name
-        if new_rank == old_rank and old_bad and not new_bad:
-            return new_name
-
-        return old_name
-
-    def _strict_address_sets_for_merge(self, item: ComplexItem) -> Tuple[set, set]:
-        road_set = set()
-        jibun_set = set()
-
-        road = (item.roadAddress or "").strip()
-        jibun = (item.jibunAddress or "").strip()
-
-        if item.address:
-            for line in [x.strip() for x in str(item.address).splitlines() if x.strip()]:
-                if re.search(r"(로|길)\s*\d", line):
-                    road_set.add(self.normalize_for_key(line))
-                if re.search(r"(동|읍|면)\s*(산\s*)?\d", line):
-                    jibun_set.add(self.normalize_for_key(line))
-
-        if road:
-            road_set.add(self.normalize_for_key(road))
-        if jibun:
-            jibun_set.add(self.normalize_for_key(jibun))
-
-        road_set.discard("")
-        jibun_set.discard("")
-        return road_set, jibun_set
-
-    def _same_strict_address(self, old: ComplexItem, item: ComplexItem) -> bool:
-        old_road, old_jibun = self._strict_address_sets_for_merge(old)
-        new_road, new_jibun = self._strict_address_sets_for_merge(item)
-
-        if old_jibun and new_jibun and (old_jibun & new_jibun):
-            return True
-        if old_road and new_road and (old_road & new_road):
-            return True
-        return False
-
-    def _address_conflicts_for_merge(self, old: ComplexItem, item: ComplexItem) -> bool:
-        """
-        양쪽에 같은 종류의 주소가 있는데 서로 다르면 절대 병합 금지.
-        도로명끼리 다르거나 지번끼리 다르면 다른 카드로 유지한다.
-        """
-        old_road, old_jibun = self._strict_address_sets_for_merge(old)
-        new_road, new_jibun = self._strict_address_sets_for_merge(item)
-
-        if old_jibun and new_jibun and not (old_jibun & new_jibun):
-            return True
-        if old_road and new_road and not (old_road & new_road):
-            return True
-        return False
-
-    def _lot_key_for_merge(self, value: str) -> str:
-        text = self.normalize_for_key(value or "")
-        if not text:
-            return ""
-
-        # 예: 행궁동123, 행궁동123-4, 행궁동산12 같은 지번 단위 키
-        m = re.search(r"([가-힣0-9]+(?:동|읍|면))(산?\d+(?:-\d+)?)", text)
-        if m:
-            return f"{m.group(1)}{m.group(2)}"
-
-        # 도로명 주소는 길/로 + 건물번호 조합으로 보조 키 생성
-        m = re.search(r"([가-힣0-9]+(?:로|길))(\d+(?:-\d+)?)", text)
-        if m:
-            return f"{m.group(1)}{m.group(2)}"
-
-        return ""
-
-    def _name_key_for_merge(self, value: str) -> str:
-        text = self.normalize_for_key(value or "")
-        # 이름 비교에서 너무 일반적인 꼬리표 제거
-        for token in ["1차", "2차", "3차", "4차", "5차", "일차", "이차", "삼차", "관리"]:
-            text = text.replace(token, "")
-        return text
-
-    def _phone_set_for_merge(self, item: ComplexItem) -> set:
-        out = set()
-        if item.phone:
-            p = normalize_phone(item.phone)
-            if p:
-                out.add(p)
-        for p in item.phones or []:
-            pp = normalize_phone(p)
-            if pp:
-                out.add(pp)
-        for c in item.phoneCandidates or []:
-            pp = normalize_phone(c.get("number", ""))
-            if pp:
-                out.add(pp)
-        return out
-
-    def _item_address_text_for_merge(self, item: ComplexItem) -> str:
-        return " ".join([
-            item.jibunAddress or "",
-            item.roadAddress or "",
-            item.address or "",
-        ]).strip()
-
-    def _merge_score(self, old: ComplexItem, item: ComplexItem) -> int:
-        # 서로 다른 광역/시군구가 명확하면 병합 금지
-        if old.sido and item.sido and self.normalize_for_key(old.sido) != self.normalize_for_key(item.sido):
-            return -999
-        if old.city and item.city and self.normalize_for_key(old.city) != self.normalize_for_key(item.city):
-            return -999
-
-        # 서로 다른 K-apt 코드가 명확하면 다른 단지로 본다.
-        if old.kaptCode and item.kaptCode and old.kaptCode != item.kaptCode:
-            return -999
-
-        old_name = self._name_key_for_merge(old.name)
-        new_name = self._name_key_for_merge(item.name)
-
-        old_addr_text = self._item_address_text_for_merge(old)
-        new_addr_text = self._item_address_text_for_merge(item)
-        old_addr = self.normalize_for_key(old_addr_text)
-        new_addr = self.normalize_for_key(new_addr_text)
-
-        old_lot = self._lot_key_for_merge(old_addr_text)
-        new_lot = self._lot_key_for_merge(new_addr_text)
-
-        score = 0
-
-        # 주소가 같으면 가장 강한 병합 근거
-        if old_addr and new_addr and old_addr == new_addr:
-            score += 75
-
-        # 지번/도로명 건물번호가 같으면 강한 병합 근거
-        if old_lot and new_lot and old_lot == new_lot:
-            score += 45
-
-        # 같은 동이면 약한 보조 근거
-        old_dong = self.normalize_for_key(old.dong or self.extract_dong(old_addr_text))
-        new_dong = self.normalize_for_key(item.dong or self.extract_dong(new_addr_text))
-        if old_dong and new_dong and old_dong == new_dong:
-            score += 12
-
-        # 이름 유사도
-        if old_name and new_name:
-            if old_name == new_name:
-                score += 45
-            else:
-                ratio = SequenceMatcher(None, old_name, new_name).ratio()
-                if ratio >= 0.96:
-                    score += 42
-                elif ratio >= 0.90:
-                    score += 34
-                elif ratio >= 0.84:
-                    score += 25
-                elif ratio >= 0.78:
-                    score += 15
-
-                if min(len(old_name), len(new_name)) >= 4 and (old_name in new_name or new_name in old_name):
-                    score += 25
-
-        # 전화번호가 같으면 강한 보조 근거
-        if self._phone_set_for_merge(old) & self._phone_set_for_merge(item):
-            score += 35
-
-        # 주소가 둘 다 있는데 지번/건물번호가 다르면 과병합 방지
-        if old_lot and new_lot and old_lot != new_lot:
-            if not (self._phone_set_for_merge(old) & self._phone_set_for_merge(item)):
-                score -= 45
-
-        return score
-
     def _should_score_merge(self, old: ComplexItem, item: ComplexItem) -> bool:
-        # 지역이 다르면 금지
-        if old.sido and item.sido and self.normalize_for_key(old.sido) != self.normalize_for_key(item.sido):
-            return False
-        if old.city and item.city and self.normalize_for_key(old.city) != self.normalize_for_key(item.city):
-            return False
-
-        # K-apt 코드가 서로 다르면 금지
         if old.kaptCode and item.kaptCode and old.kaptCode != item.kaptCode:
             return False
-
-        # 주소가 명확히 다르면 이름/전화번호가 같아도 금지
-        if self._address_conflicts_for_merge(old, item):
-            return False
-
-        # 주소가 완전히 같을 때만 병합
-        if self._same_strict_address(old, item):
-            return True
-
-        # 같은 K-apt 코드이고 주소 충돌이 없을 때만 보조 병합
-        # 주소가 나중에 보강되는 같은 공식 단지 중복 방지용.
-        if old.kaptCode and item.kaptCode and old.kaptCode == item.kaptCode:
-            return True
-
-        # 주소가 없으면 이름 유사도만으로 병합하지 않는다.
-        # 리스트가 늘어나는 편이 잘못 합쳐지는 것보다 안전하다.
-        return False
+        return bool(old.sido == item.sido and old.city == item.city
+                    and old.type == item.type and self._names_match(old.name, item.name)
+                    and self._row_pair(item)
+                    and self._pairs_match(self._row_pair(old), self._address_pair(old, item.roadAddress, item.jibunAddress)))
 
     def _merge_item_into(self, old: ComplexItem, item: ComplexItem) -> ComplexItem:
-        # 같은 주소 카드 안에서만 호출된다.
-        # 이름은 출처별 aliases에 전부 보존한다.
-        self._ensure_aliases(old)
-        self._ensure_aliases(item)
-        self._add_alias(old, old.name, old.source or old.verifiedAt or "기존")
-        self._add_alias(old, item.name, item.source or item.verifiedAt or "기존")
-
-        for a in item.aliases or []:
-            if isinstance(a, dict):
-                self._add_alias(old, a.get("name", ""), a.get("source", ""))
-
-        # 후보 번호 전부 합치기.
-        # 이 함수는 주소 동일 카드에서만 호출되므로 번호 오염을 막을 수 있다.
-        for c in item.phoneCandidates or []:
-            self.add_phone_candidate(
-                old,
-                c.get("number", ""),
-                c.get("source", ""),
-                int(c.get("score") or 0),
-                c.get("keyword", "")
-            )
-
-        if item.phone:
-            self.add_phone_candidate(
-                old,
-                item.phone,
-                item.verifiedAt or item.source or "기존",
-                int(item.confidenceScore or 50),
-                "merged_same_address"
-            )
-
-        # 대표명은 K-apt > 사용자제보 > 네이버부동산 > 114On > 카카오 > 네이버 순서.
-        old.name = self._choose_representative_name(old, item)
-
-        # type은 아파트보다 구체 타입 우선
-        if old.type == "아파트" and item.type in ("오피스텔", "주상복합", "생활형숙박시설"):
-            old.type = item.type
-
-        # 주소는 서로 같은 카드라고 판정된 경우에만 보강한다.
-        if not old.address and item.address:
-            old.address = item.address
-        if not old.roadAddress and item.roadAddress:
-            old.roadAddress = item.roadAddress
-        if not old.jibunAddress and item.jibunAddress:
-            old.jibunAddress = item.jibunAddress
-
-        if old.addressQuality != "ROAD_AND_JIBUN" and item.addressQuality == "ROAD_AND_JIBUN":
-            old.address = item.address
-            old.roadAddress = item.roadAddress
-            old.jibunAddress = item.jibunAddress
-            old.addressQuality = item.addressQuality
-
-        if not old.households and item.households:
-            old.households = item.households
+        if not self._should_score_merge(old, item):
+            return old
         if not old.kaptCode and item.kaptCode:
-            old.kaptCode = item.kaptCode
-        if not old.sido and item.sido:
-            old.sido = item.sido
-        if not old.city and item.city:
-            old.city = item.city
-        if not old.district and item.district:
-            old.district = item.district
-        if not old.dong and item.dong:
-            old.dong = item.dong
-        if not old.sharedKey and item.sharedKey:
-            old.sharedKey = item.sharedKey
-
-        if item.source and item.source not in old.source:
-            old.source = f"{old.source}, {item.source}".strip(", ") if old.source else item.source
-
-        self.finalize_phone_fields(old)
-        old.sharedKey = old.sharedKey or self.make_shared_key(old)
-        return old
+            old, item = item, old
+        old.phoneConflict = old.phoneConflict or item.phoneConflict
+        self._accept_proof(old, item.phoneProof)
+        # Never overwrite a K-apt address, even if a more complete row was retrieved.
+        for row in (old, item):
+            alias = {"name": row.name, "source": row.source}
+            if alias not in old.aliases:
+                old.aliases.append(alias)
+        old.sharedKey = self.make_shared_key(old)
+        return self.finalize_phone_fields(old)
 
     def merge_items(self, items: List[ComplexItem]) -> List[ComplexItem]:
-        merged: List[ComplexItem] = []
-        by_key: Dict[str, ComplexItem] = {}
-
-        def register_keys(target: ComplexItem) -> None:
-            for k in self._strict_address_keys_for_merge(target):
-                if k:
-                    by_key[f"addr:{k}"] = target
-
-            # 주소가 없을 때만 K-apt 코드로 보조 등록.
-            # 주소가 있는 항목은 주소 기준 병합이 우선이다.
-            if not self._strict_address_keys_for_merge(target):
-                code = (target.kaptCode or "").strip()
-                if code:
-                    by_key[f"kapt:{code}"] = target
-
-        for item in items:
-            if not item:
+        merged = []
+        by_key = {}
+        for item in sorted((x for x in items if x), key=lambda x: (not x.kaptCode, not (x.roadAddress and x.jibunAddress))):
+            self.mark_existing_address_quality(item)
+            keys = [(self._name_parts(item.name)[0], key) for key in self._row_pair(item) if key]
+            possible = {idx for key in keys for idx in by_key.get(key, [])}
+            matches = [idx for idx in possible if self._should_score_merge(merged[idx], item)]
+            if len(matches) == 1:
+                idx = matches[0]
+                merged[idx] = self._merge_item_into(merged[idx], item)
                 continue
-
-            self.finalize_phone_fields(item)
-            self._ensure_aliases(item)
-            item.sharedKey = item.sharedKey or self.make_shared_key(item)
-
-            keys = [f"addr:{k}" for k in self._strict_address_keys_for_merge(item)]
-
-            # 주소가 없는 K-apt 중복만 코드로 보조 병합
-            if not keys and item.kaptCode:
-                keys.append(f"kapt:{item.kaptCode.strip()}")
-
-            matched = None
-
-            # 1차: 주소 완전 일치 키 병합
+            if len(matches) > 1:
+                # A weak single-address row may not bridge two different identities.
+                item.phoneConflict = True
+                self.finalize_phone_fields(item)
             for key in keys:
-                old = by_key.get(key)
-                if old is not None and self._should_score_merge(old, item):
-                    matched = old
-                    break
-
-            # 2차: 같은 지역 안에서 주소 완전 일치만 재확인
-            # 이름 유사도 병합은 절대 하지 않는다.
-            if matched is None:
-                for candidate in merged:
-                    if self._should_score_merge(candidate, item):
-                        matched = candidate
-                        break
-
-            if matched is not None:
-                self._merge_item_into(matched, item)
-                register_keys(matched)
-                continue
-
+                by_key.setdefault(key, []).append(len(merged))
             merged.append(item)
-            register_keys(item)
-
+        self._quarantine_conflicts(merged)
         return merged
+
+    def _quarantine_conflicts(self, rows):
+        # An independently keyed official record outranks a reused map number.
+        # Equal-strength disagreements suppress both, never choose by frequency.
+        by_number, by_identity = {}, {}
+        for idx, row in enumerate(rows):
+            if row.phone:
+                by_number.setdefault(row.phone, []).append(idx)
+                for address in self._row_pair(row):
+                    if address:
+                        by_identity.setdefault((self._name_parts(row.name)[0], address), []).append(idx)
+        blocked = set()
+        for ids in by_number.values():
+            if len(ids) < 2:
+                continue
+            official = [i for i in ids if rows[i].phoneProof["kind"] == "KAPT"]
+            blocked.update(set(ids) - set(official) if len(official) == 1 else ids)
+        for ids in by_identity.values():
+            if len({rows[i].phone for i in ids}) > 1:
+                blocked.update(ids)
+        for i in blocked:
+            rows[i].phoneConflict = True
+            self.finalize_phone_fields(rows[i])
 
     def write_region_file(self, sido: str, sigungu: str, items: List[ComplexItem]) -> Path:
         DATA_DIR.mkdir(parents=True, exist_ok=True)
         slug = region_slug(sido, sigungu)
         path = DATA_DIR / f"{slug}.json"
 
-        safe_items = [x for x in items if self.item_belongs_to_region(x, sido, sigungu)]
+        safe_items = [x for x in items if x.name.strip() and self.item_belongs_to_region(x, sido, sigungu)]
+        if not safe_items:
+            raise ValueError("정상 지역 항목이 없어 기존 파일을 유지합니다.")
         removed = len(items) - len(safe_items)
         if removed > 0:
             print(f"  지역 불일치 항목 제거: {removed}개")
 
-        fixed_items = []
-        fixed_count = 0
+        codes = set()
         for item in safe_items:
-            item.sido = item.sido or sido
-            item.city = item.city or sigungu
-
-            before_quality = item.addressQuality
-            before_jibun = (item.jibunAddress or "").strip()
-
-            # 진짜 마지막 방어선: 저장 직전에 도로명/지번 한쪽 누락을 다시 강제 보강한다.
-            item = self.mark_existing_address_quality(item)
-            item = self.force_fill_missing_jibun_before_save(item, sido, sigungu)
-
-            if not before_jibun and (item.jibunAddress or "").strip():
-                fixed_count += 1
-            elif before_quality != item.addressQuality and item.addressQuality == "ROAD_AND_JIBUN":
-                fixed_count += 1
-
-            item.sharedKey = item.sharedKey or self.make_shared_key(item)
-            self.finalize_phone_fields(item)
-            fixed_items.append(item)
-
-        safe_items = fixed_items
-        if fixed_count > 0:
-            print(f"  저장 직전 지번/주소 보강 반영: {fixed_count}개")
+            item.sido, item.city = sido, sigungu
+            if item.kaptCode != "" and not valid_kapt_code(item.kaptCode):
+                raise ValueError("K-apt 단지코드가 잘못되어 지역 파일을 유지합니다.")
+            self.mark_existing_address_quality(item)
+            if item.kaptCode:
+                if item.kaptCode in codes:
+                    raise ValueError(f"K-apt 단지코드 충돌: {item.kaptCode}")
+                codes.add(item.kaptCode)
+        self._quarantine_conflicts(safe_items)
 
         safe_items.sort(key=lambda x: (self.normalize_for_key(x.dong), self.normalize_for_key(x.name)))
 
+        # Keep versions monotone even when applying a correction in the same second.
+        version = int(time.time())
+        if path.exists():
+            try:
+                old = json.loads(path.read_text(encoding="utf-8"))
+                version = max(version, int(old.get("version") or 0) + 1)
+            except (ValueError, AttributeError, TypeError):
+                old = {}
+            if not codes and any(isinstance(x, dict) and x.get("kaptCode") for x in old.get("items", [])):
+                raise ValueError("기존 지역의 K-apt 단지 전체가 누락돼 이전 파일을 유지합니다.")
         root = {
-            "version": int(time.time()),
+            "version": version,
             "updatedAt": now_text(),
             "sido": sido,
             "sigungu": sigungu,
             "count": len(safe_items),
-            "items": [asdict(x) for x in safe_items],
+            "items": [self.item_to_dict(x) for x in safe_items],
+            "generatedAt": int(time.time() * 1000),
+            "phonePolicy": 1,
         }
 
-        with path.open("w", encoding="utf-8") as f:
-            json.dump(root, f, ensure_ascii=False, indent=2)
-
+        atomic_json(path, root)
         return path
 
-    def _compact(self, text: str) -> str:
-        return re.sub(r"\s+", "", text or "")
-
-    def _sido_aliases(self, sido: str) -> List[str]:
-        aliases = [sido]
-        short = (
-            sido
-            .replace("특별시", "")
-            .replace("광역시", "")
-            .replace("특별자치도", "")
-            .replace("특별자치시", "")
-            .replace("도", "")
-        )
-        if short and short not in aliases:
-            aliases.append(short)
-        return aliases
-
-    def _sigungu_aliases(self, sigungu: str) -> List[str]:
-        aliases = [sigungu]
-
-        if sigungu == "세종시":
-            aliases.append("세종")
-            return list(dict.fromkeys(aliases))
-
-        if sigungu.endswith("구"):
-            return list(dict.fromkeys(aliases))
-
-        short = sigungu[:-1] if sigungu.endswith(("시", "군")) else sigungu
-        if len(short) >= 2:
-            aliases.append(short)
-
-        return list(dict.fromkeys(aliases))
-
     def is_target_address(self, address: str, sido: str, sigungu: str) -> bool:
-        if not address:
+        if not address or not sido or not sigungu:
             return False
-
-        text = self._compact(address)
-
+        words = address.strip().removeprefix("대한민국 ").split()
+        if len(words) < 2 or self.normalize_sido_name(words[0]) != sido:
+            return False
         if sido == "세종특별자치시":
-            return "세종" in text
-
-        sido_ok = any(self._compact(x) in text for x in self._sido_aliases(sido))
-        sigungu_ok = any(self._compact(x) in text for x in self._sigungu_aliases(sigungu))
-
-        return sido_ok and sigungu_ok
+            return sigungu == "세종시"
+        return words[1] == sigungu
 
     def item_belongs_to_region(self, item: ComplexItem, sido: str, sigungu: str) -> bool:
-        texts = [
-            item.address or "",
-            item.roadAddress or "",
-            item.jibunAddress or "",
-        ]
-        for t in texts:
-            if t and self.is_target_address(t, sido, sigungu):
-                return True
-
-        if (item.sido or "") and self.normalize_sido_name(item.sido) != sido:
+        if (item.sido and self.normalize_sido_name(item.sido) != sido) or (item.city and item.city != sigungu):
             return False
-        if (item.city or "") == sigungu:
-            return True
-        return False
+        lines = [x.strip() for text in [item.address, item.roadAddress, item.jibunAddress]
+                 for x in (text or "").splitlines() if x.strip()]
+        return bool(lines and all(self.is_target_address(x, sido, sigungu) for x in lines))
 
     def is_trash_place(self, text: str) -> bool:
         # 누락 방지가 중요해도, 일반 매장/음식점/정비소가 반복 검색으로 100점이 되는 건 막아야 한다.
@@ -5131,14 +3533,27 @@ class AptFinderGenerator:
             "휴대폰", "핸드폰", "대리점", "직영점", "판매점",
             "자동차공업사", "공업사", "카센터", "정비소", "타이어", "세차", "렌트카",
         ]
-        return any(x in (text or "") for x in trash)
+        # "스마트시티" contains the two syllables 마트 but is not a store.
+        checked = (text or "").replace("스마트", "")
+        return any(x in checked for x in trash)
 
     def address_from_list(self, obj: dict) -> str:
         values = []
         for k in ["as1", "as2", "as3", "as4"]:
             value = str(obj.get(k, "")).strip()
             if value and value.lower() not in ("none", "null"):
+                if k == "as2" and values:
+                    # Only split a compact district behind an exact known city.
+                    for city in REGION_MAP.get(self.normalize_sido_name(values[0]), ()):
+                        if city.endswith("시") and value.startswith(city) and re.fullmatch(r"[가-힣0-9]+구", value[len(city):]):
+                            value = city + " " + value[len(city):]
+                            break
                 values.append(value)
+        structured = str(obj.get("doroJuso") or obj.get("kaptAddr") or "").strip()
+        if not values:
+            return structured
+        if len(values) == 1 and structured and self.normalize_sido_name(values[0]) == self.normalize_sido_name(structured.split()[0]):
+            return structured
         return " ".join(values)
 
     def infer_type(self, type_text: str) -> str:
@@ -5232,6 +3647,8 @@ def resolve_regions(args) -> List[Tuple[str, str]]:
 def main():
     parser = argparse.ArgumentParser()
 
+    parser.add_argument("--refresh-priority", action="store_true",
+                        help="수원시·오산시·화성시를 순서대로 강제 갱신하고 전국 이어하기 상태를 유지")
     parser.add_argument("--region", help='특정 지역만 생성. 예: "경기도|성남시"')
     parser.add_argument("--sido", help='시도 전체 생성. 예: "경기도"')
     parser.add_argument("--all", action="store_true", help="전국 전체 생성")
@@ -5239,7 +3656,7 @@ def main():
     parser.add_argument(
         "--skip-web-phone",
         action="store_true",
-        help="네이버 웹/블로그/카페 전화번호 추출 생략"
+        help="이전 실행 옵션 호환용. 웹 본문 번호 추출은 항상 차단"
     )
 
     parser.add_argument(
@@ -5323,7 +3740,7 @@ def main():
         "--naver-queue-mode",
         choices=["fast", "deep", "all"],
         default="fast",
-        help="fast=네이버부동산+Local만 빠르게, deep=Web/Blog/Cafe/114On 2차, all=기존처럼 한 번에 전체"
+        help="모든 모드에서 네이버 지역검색의 관리사무소 항목만 사용"
     )
 
 
@@ -5392,6 +3809,10 @@ def main():
     )
 
     args = parser.parse_args()
+    if args.refresh_priority and any((args.region, args.sido, args.all, args.region_group, args.resume,
+                                      args.audit, args.build_repair_queue, args.repair_queue_only,
+                                      args.build_verify_queue, args.verify_queue_only, args.naver_queue_only)):
+        parser.error("--refresh-priority는 다른 지역 선택, 이어하기 또는 큐 작업과 함께 사용할 수 없습니다.")
 
     config = load_config()
     regions = resolve_regions(args)
@@ -5415,9 +3836,13 @@ def main():
     print(f"KAKAO_LIMIT={args.max_kakao} / NAVER_LIMIT={args.max_naver} / KAPT_LIMIT={args.max_kapt}")
     print(f"MAX_EXTRA_KEYWORDS={gen.max_extra_keywords} / MAX_EXTRA_CANDIDATES={gen.max_extra_candidates} / KAKAO_PLACE_PAGES={gen.max_kakao_place_pages}")
 
+    if args.refresh_priority:
+        gen.refresh_priority(skip_web_phone=args.skip_web_phone)
+        return
+
     if args.audit:
         gen.audit_output(regions, min_count=args.min_count)
-        gen.rebuild_metadata_from_output()
+        gen.rebuild_metadata_from_output(review=False)
         return
 
     gen.max_naver_queue_items = args.max_naver_queue_items
